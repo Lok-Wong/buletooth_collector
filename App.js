@@ -30,6 +30,10 @@ import {
 } from 'react-native/Libraries/NewAppScreen';
 
 import BleManager from 'react-native-ble-manager';
+import RNBluetoothClassic, {
+  BluetoothDevice
+} from 'react-native-bluetooth-classic';
+
 const BleManagerModule = NativeModules.BleManager;
 const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
 
@@ -37,6 +41,8 @@ const App = () => {
   const [isScanning, setIsScanning] = useState(false);
   const peripherals = new Map();
   const [list, setList] = useState([]);
+
+  const [classInfo, setClassInfo] = useState()
 
 
   const startScan = () => {
@@ -216,6 +222,55 @@ const App = () => {
     );
   }
 
+  requestAccessFineLocationPermission = async() => {
+    const granted = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      {
+        title: 'Access fine location required for discovery',
+        message:
+          'In order to perform discovery, you must enable/allow ' +
+          'fine location access.',
+        buttonNeutral: 'Ask Me Later"',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK'
+      }
+    );
+    if (granted === PermissionsAndroid.RESULTS.GRANTED){
+      console.log('yes')
+    } else {
+      console.log('no')
+    }
+    return granted === PermissionsAndroid.RESULTS.GRANTED;
+  };
+  
+  startDiscovery = async () => {
+  
+    try {
+      let granted = await requestAccessFineLocationPermission();
+  
+      if (!granted) {
+      throw new Error(`Access fine location was not granted`);
+      }
+  
+      // this.setState({ discovering: true });
+  
+      try {
+      let unpaired = await RNBluetoothClassic.startDiscovery();
+      let infos = []
+      unpaired.map((res) => {
+        infos.push(res)
+        console.log(infos)
+      })      
+        setClassInfo(infos)
+      } finally {
+      // this.setState({ devices, discovering: false });
+      console.log('finished')
+      }      
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
   return (
     <>
       <StatusBar barStyle="dark-content" />
@@ -239,6 +294,11 @@ const App = () => {
 
             <View style={{margin: 10}}>
               <Button title="Retrieve connected peripherals" onPress={() => retrieveConnected() } />
+            </View>
+
+
+            <View style={{margin: 10}}>
+              <Button title="testing" onPress={() => startDiscovery() } />
             </View>
 
             {(list.length == 0) &&
@@ -285,7 +345,49 @@ const App = () => {
               )
             } }
             keyExtractor={item => item.id}
-          />              
+          />      
+          {
+            classInfo ? 
+          <View>
+            <Text>
+              {classInfo.length}
+            </Text>
+            <FlatList
+              data = {classInfo}
+              keyExtractor = {item => item.id}
+              renderItem={({item}) => {
+                return(
+                  <View>
+                    <Text>
+                    Name: {(item.name)}
+                    </Text>
+                    <Text>
+                    Rssi: {item.extra.rssi}
+                    </Text>
+                    <Text>
+                    address: {item.address}
+                    </Text>
+                    <Text>
+                    bonded : {item.bonded ? 'true' : 'false'}
+                    </Text>
+                    <Text>
+                    protocol : bluetoothClassic
+                    </Text>
+                    <Text>
+                      --------------------
+                    </Text>
+                  </View>
+                )
+              }}
+            />  
+          </View>
+          :
+          <View>
+            <Text>
+              null
+            </Text>
+          </View>
+          }      
       </SafeAreaView>
     </>
   );
