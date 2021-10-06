@@ -37,9 +37,11 @@ import RNBluetoothClassic, {
 import BluetoothDevices from "react-native-bluetooth-devices";
 import BluetoothSerial from 'react-native-bluetooth-serial-next'
 import moment from 'moment'
-import RNFetchBlob from 'react-native-fetch-blob'
 import { jsonToCSV } from 'react-native-csv';
 import RNFS from 'react-native-fs'
+import RNFetchBlob from 'react-native-fetch-blob'
+const fs = RNFetchBlob.fs
+
 
 
 const BleManagerModule = NativeModules.BleManager;
@@ -258,15 +260,15 @@ const App = () => {
     try{
       setIsScanning(true)
     const devices = await BluetoothSerial.listUnpaired();
+    
     devices.map((res) => {
       bleList={
         address : res.address,
         class : res.class,
         id : res.id,
         name : res.name,
-        time : Date.now()
+        time : moment().format('MMMM DD YYYY, h:mm:ss a'),
       }
-      console.log(bleList)
       setList(prev=>[...prev,bleList])
     })
       setIsScanning(false)
@@ -303,7 +305,7 @@ const App = () => {
 
   cancelDiscovery = async () => {
     try {
-      let cancelled = await RNBluetoothClassic.cancelDiscovery();
+      await BluetoothSerial.cancelDiscovery();
     } catch(error) {
       ToastAndroid.show({
         text: `Error occurred while attempting to cancel discover devices`,
@@ -324,7 +326,7 @@ const App = () => {
       default:
         return(
           <Text>
-            noEventing
+            noEvent
           </Text>
         );
     }
@@ -333,18 +335,44 @@ const App = () => {
   const headerString  = 'Address,Class,id,Name,Time\n';
 
   const results = async() => {
-    const csvFile = jsonToCSV(list);
-    const path = RNFS.DocumentDirectoryPath + '/test.txt'
-    await RNFS.writeFile (path, csvFile, 'utf8')
-    .then(() => {
-      console.log(`wrote file ${path}`)
-    })
-    .finally(() => {
-      console.log('finished Saving')
-    })
-    .catch(err => console.log('err: ' + err))
-    
+    try {
+      const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+      );
+      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          console.log("Permission granted");
+
+          const csvFile = jsonToCSV(list);
+          const path = RNFS.DownloadDirectoryPath + '/testabc.csv'
+          RNFetchBlob.fs.writeFile(path,csvFile,'utf8')
+          .then((res) =>{
+            console.log(`wrote file ${path}`)
+            console.log(res)})
+      } else {
+          console.log('Permission denied');
+      }
+      } catch (err) {
+          console.warn(err);
+      }
+
+    // RNFS.writeFile (path, 'Lorem ipsum dolor sit amet', 'utf8')
+    // .then((success) => {
+    //   console.log(`wrote file ${path}`)
+    //   console.log(success)
+    // })
+    // .finally(() => {
+    //   console.log('finished Saving')
+    // })
+    // .catch(err => console.log('err: ' + err)
   } 
+
+  const readContent = () => {
+    RNFS.readDir(RNFS.DownloadDirectoryPath).then((res)=>{console.log(res)});
+  }
+
+  useEffect(() => {
+    console.log('list: ' + JSON.stringify(list) )
+  },[list])
 
   return (
     <View>
@@ -368,27 +396,64 @@ const App = () => {
       <View style={styles.statusContiner}>
        {rednerStatus()}
       </View>
-      <View>
-        {
-          list.length == 0 ?
-          <View>
-            <Text>
-              null
-            </Text>
-          </View>
-          :
-          <View>
-            <Text style={{color:'#000000'}}>
-              {JSON.stringify(list)}
-            </Text>
-          </View>
-        }
+      <View style={styles.buttonContiner}>
+        <TouchableOpacity style={styles.buttonStyles} onPress={() => {results()}}>
+          <Text style={styles.buttonTextStyle}>
+            save
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.buttonStyles} onPress={() => {readContent()}}>
+          <Text style={styles.buttonTextStyle}>
+            read
+          </Text>
+        </TouchableOpacity>
       </View>
-      <TouchableOpacity onPress={() => {results()}}>
-        <Text>
-          testing
-        </Text>
-      </TouchableOpacity>
+
+      <View style={{height:windowHeight/1.4,borderWidth:1}}>
+        <FlatList
+          data = {list}
+          keyExtractor = {item => item.index}
+          renderItem = {item => {
+            return(
+              <View>
+                <Text>
+                 Index: {item.index}
+                </Text>
+                <Text>
+                  Time: {item.item.time}
+                </Text>
+                <Text>
+                  {
+                    item.item.name === null ?
+                    'Name: null'
+                    :
+                    'Name: ' + item.item.name
+                  }
+                </Text>
+                <Text>
+                 Address: {item.item.address}
+                </Text>
+                <Text>
+                 Class: {item.item.class}
+                </Text>
+                <Text>
+                  --------------------
+                </Text>
+              </View>
+            )
+          }}
+          ListEmptyComponent ={() => {
+            return(
+              <View>
+                <Text>
+                  abc
+                </Text>
+              </View>
+            )
+          }}
+        />
+      </View>
+
     </View>
   );
 };
