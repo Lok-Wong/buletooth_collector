@@ -40,6 +40,7 @@ import moment from 'moment'
 import { jsonToCSV } from 'react-native-csv';
 import RNFS from 'react-native-fs'
 import RNFetchBlob from 'react-native-fetch-blob'
+import uuid from 'react-native-uuid';
 const fs = RNFetchBlob.fs
 
 
@@ -256,7 +257,8 @@ const App = () => {
   };
   
   startDiscovery = async () => {
-    bleList = {}
+    await requestAccessFineLocationPermission();
+    // bleList = {}
     try{
       setIsScanning(true)
     const devices = await BluetoothSerial.listUnpaired();
@@ -268,6 +270,7 @@ const App = () => {
         id : res.id,
         name : res.name,
         time : moment().format('MMMM DD YYYY, h:mm:ss a'),
+        index : uuid.v4()
       }
       setList(prev=>[...prev,bleList])
     })
@@ -417,7 +420,7 @@ const App = () => {
             return(
               <View>
                 <Text>
-                 Index: {item.index}
+                 Order: {item.index}
                 </Text>
                 <Text>
                   Time: {item.item.time}
@@ -435,6 +438,9 @@ const App = () => {
                 </Text>
                 <Text>
                  Class: {item.item.class}
+                </Text>
+                <Text>
+                 Id: {item.item.index}
                 </Text>
                 <Text>
                   --------------------
