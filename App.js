@@ -264,6 +264,7 @@ const App = () => {
     const devices = await BluetoothSerial.listUnpaired();
     
     devices.map((res) => {
+      console.log(res)
       bleList={
         address : res.address,
         class : res.class,
@@ -349,6 +350,7 @@ const App = () => {
           const path = RNFS.DownloadDirectoryPath + '/testabc.csv'
           RNFetchBlob.fs.writeFile(path,csvFile,'utf8')
           .then((res) =>{
+            ToastAndroid.show(`wrote file ${path}`,ToastAndroid.LONG)
             console.log(`wrote file ${path}`)
             console.log(res)})
       } else {
@@ -373,9 +375,6 @@ const App = () => {
     RNFS.readDir(RNFS.DownloadDirectoryPath).then((res)=>{console.log(res)});
   }
 
-  useEffect(() => {
-    console.log('list: ' + JSON.stringify(list) )
-  },[list])
 
   return (
     <View>
