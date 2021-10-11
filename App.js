@@ -43,13 +43,10 @@ const windowHeight = Dimensions.get('window').height;
 
 const App = () => {
   const [isScanning, setIsScanning] = useState(false);
-  const [autoScanning, setAutoScanning] =  useState(false);
+  const [autoScanning, setAutoScanning] =  useState(true);
   const [list, setList] = useState([]);
-  const stopRef = useRef(0);
+  const stopRef = useRef(false);
 
-  useEffect(() => {
-    stopRef.current = autoScanning;
-  }, [stopRef]);
 
   // const startScan = () => {
   //   if (!isScanning) {
@@ -258,7 +255,7 @@ const App = () => {
     while (autoScanning===true){
 
       try{
-        setIsScanning(true)
+      setIsScanning(true)
       const devices = await BluetoothSerial.listUnpaired();
       
       devices.map((res) => {
@@ -273,9 +270,10 @@ const App = () => {
         }
         setList(prev=>[...prev,bleList])
       })
-        if (stopRef.current === 1) {
+        if (stopRef.current === true) {
         await setIsScanning(false)
         console.log('break')
+        stopRef.current = false
         break;
         }
       }
@@ -286,7 +284,8 @@ const App = () => {
   }
 
   cancelDiscovery = async () => {
-    await setAutoScanning(1)
+    stopRef.current = true
+    console.log(stopRef.current)
     try {
       await BluetoothSerial.cancelDiscovery();
     } catch(error) {
@@ -324,7 +323,7 @@ const App = () => {
           console.log("Permission granted");
 
           const csvFile = jsonToCSV(list);
-          const path = RNFS.DownloadDirectoryPath + '/testabc.csv'
+          const path = RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY_h:mm:ss')}.csv`
           RNFetchBlob.fs.writeFile(path,csvFile,'utf8')
           .then((res) =>{
             ToastAndroid.show(`wrote file ${path}`,ToastAndroid.LONG)
@@ -371,11 +370,11 @@ const App = () => {
             save
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.buttonStyles} onPress={() => {readContent()}}>
+        {/* <TouchableOpacity style={styles.buttonStyles} onPress={() => {readContent()}}>
           <Text style={styles.buttonTextStyle}>
             read
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
 
       <View style={{marginTop:windowHeight/50,height:windowHeight/1.5,paddingHorizontal:windowWidth/50}}>
