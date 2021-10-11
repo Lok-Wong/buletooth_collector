@@ -8,6 +8,7 @@
  import React, {
   useState,
   useEffect,
+  useRef,
 } from 'react';
 import {
   SafeAreaView,
@@ -26,22 +27,12 @@ import {
   ToastAndroid
 } from 'react-native';
 
-import {
-  Colors,
-} from 'react-native/Libraries/NewAppScreen';
-
-import BleManager from 'react-native-ble-manager';
-import RNBluetoothClassic, {
-  BluetoothDevice
-} from 'react-native-bluetooth-classic';
-import BluetoothDevices from "react-native-bluetooth-devices";
 import BluetoothSerial from 'react-native-bluetooth-serial-next'
 import moment from 'moment'
 import { jsonToCSV } from 'react-native-csv';
 import RNFS from 'react-native-fs'
 import RNFetchBlob from 'react-native-fetch-blob'
 import uuid from 'react-native-uuid';
-const fs = RNFetchBlob.fs
 
 
 
@@ -52,11 +43,13 @@ const windowHeight = Dimensions.get('window').height;
 
 const App = () => {
   const [isScanning, setIsScanning] = useState(false);
-  // const peripherals = new Map();
+  const [autoScanning, setAutoScanning] =  useState(false);
   const [list, setList] = useState([]);
+  const stopRef = useRef(0);
 
-  const [classInfo, setClassInfo] = useState()
-
+  useEffect(() => {
+    stopRef.current = autoScanning;
+  }, [stopRef]);
 
   // const startScan = () => {
   //   if (!isScanning) {
@@ -258,56 +251,42 @@ const App = () => {
   
   startDiscovery = async () => {
     await requestAccessFineLocationPermission();
-    // bleList = {}
-    try{
-      setIsScanning(true)
-    const devices = await BluetoothSerial.listUnpaired();
-    
-    devices.map((res) => {
-      console.log(res)
-      bleList={
-        address : res.address,
-        class : res.class,
-        id : res.id,
-        name : res.name,
-        time : moment().format('MMMM DD YYYY, h:mm:ss a'),
-        index : uuid.v4()
+    await setAutoScanning(true)
+
+    console.log(stopRef.current)
+
+    while (autoScanning===true){
+
+      try{
+        setIsScanning(true)
+      const devices = await BluetoothSerial.listUnpaired();
+      
+      devices.map((res) => {
+        console.log(res)
+        bleList={
+          address : res.address,
+          class : res.class,
+          id : res.id,
+          name : res.name,
+          time : moment().format('MMMM DD YYYY, h:mm:ss a'),
+          index : uuid.v4()
+        }
+        setList(prev=>[...prev,bleList])
+      })
+        if (stopRef.current === 1) {
+        await setIsScanning(false)
+        console.log('break')
+        break;
+        }
       }
-      setList(prev=>[...prev,bleList])
-    })
-      setIsScanning(false)
+      catch (err) {
+        console.log(err)
+      } 
     }
-    catch (err) {
-      console.log(err)
-    } 
-    // try {
-    //   let granted = await requestAccessFineLocationPermission();
-  
-    //   if (!granted) {
-    //   throw new Error(`Access fine location was not granted`);
-    //   }
-  
-    //   setIsScanning(true)
-  
-    //   try {
-    //   let unpaired = await RNBluetoothClassic.startDiscovery();
-    //   let infos = []
-    //   unpaired.map((res) => {
-    //     infos.push(res)
-    //     console.log(infos)
-    //   })      
-    //     setClassInfo(infos)
-    //     console.log('length: ' + infos.length)
-    //   } finally {
-    //     setIsScanning(false)
-    //     console.log('finished scanning')
-    //   }      
-    // } catch (err) {
-    //   console.log(err)
-    // }
   }
 
   cancelDiscovery = async () => {
+    await setAutoScanning(1)
     try {
       await BluetoothSerial.cancelDiscovery();
     } catch(error) {
@@ -336,8 +315,6 @@ const App = () => {
     }
   }
 
-  const headerString  = 'Address,Class,id,Name,Time\n';
-
   const results = async() => {
     try {
       const granted = await PermissionsAndroid.request(
@@ -359,16 +336,6 @@ const App = () => {
       } catch (err) {
           console.warn(err);
       }
-
-    // RNFS.writeFile (path, 'Lorem ipsum dolor sit amet', 'utf8')
-    // .then((success) => {
-    //   console.log(`wrote file ${path}`)
-    //   console.log(success)
-    // })
-    // .finally(() => {
-    //   console.log('finished Saving')
-    // })
-    // .catch(err => console.log('err: ' + err)
   } 
 
   const readContent = () => {
@@ -411,8 +378,9 @@ const App = () => {
         </TouchableOpacity>
       </View>
 
-      <View style={{height:windowHeight/1.4,borderWidth:1}}>
+      <View style={{marginTop:windowHeight/50,height:windowHeight/1.5,paddingHorizontal:windowWidth/50}}>
         <FlatList
+          style = {{borderWidth:1,padding:windowHeight/100}}
           data = {list}
           keyExtractor = {item => item.index}
           renderItem = {item => {
@@ -451,7 +419,7 @@ const App = () => {
             return(
               <View>
                 <Text>
-                  abc
+                  nothing
                 </Text>
               </View>
             )
