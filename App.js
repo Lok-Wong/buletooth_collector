@@ -34,6 +34,8 @@ import RNFS from 'react-native-fs'
 import RNFetchBlob from 'react-native-fetch-blob'
 import uuid from 'react-native-uuid';
 
+import RNBluetoothClassic, {BluetoothDevice} from 'react-native-bluetooth-classic'
+
 
 
 const BleManagerModule = NativeModules.BleManager;
@@ -248,6 +250,7 @@ const App = () => {
   
   startDiscovery = async () => {
     await requestAccessFineLocationPermission();
+    await BluetoothSerial.requestEnable();
     await setAutoScanning(true)
 
     console.log(stopRef.current)
@@ -256,17 +259,19 @@ const App = () => {
 
       try{
       setIsScanning(true)
-      const devices = await BluetoothSerial.listUnpaired();
+      const devices = await BluetoothSerial.discoverUnpairedDevices();
+
+      console.log('devices: ' + JSON.stringify(devices))
       
       devices.map((res) => {
         console.log(res)
-        bleList={
-          address : res.address,
-          class : res.class,
-          id : res.id,
-          name : res.name,
-          time : moment().format('MMMM DD YYYY, h:mm:ss a'),
-          index : uuid.v4()
+          bleList={
+            address : res.address,
+            class : res.class,
+            id : res.id,
+            name : res.name,
+            time : moment().format('MMMM DD YYYY, h:mm:ss a'),
+            index : uuid.v4()
         }
         setList(prev=>[...prev,bleList])
       })
@@ -317,7 +322,8 @@ const App = () => {
   const results = async() => {
     try {
       const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          PermissionsAndroid.PERMISSIONS.WRITE_MEDIA_STORAGE
       );
       if (granted === PermissionsAndroid.RESULTS.GRANTED) {
           console.log("Permission granted");
