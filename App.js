@@ -11,6 +11,7 @@
   useRef,
 } from 'react';
 import {
+  Alert,
   SafeAreaView,
   StyleSheet,
   ScrollView,
@@ -27,7 +28,7 @@ import {
   ToastAndroid
 } from 'react-native';
 
-import BluetoothSerial from 'react-native-bluetooth-serial-next'
+import BluetoothSerial, { isConnected } from 'react-native-bluetooth-serial-next'
 import moment from 'moment'
 import { jsonToCSV } from 'react-native-csv';
 import RNFS from 'react-native-fs'
@@ -284,6 +285,17 @@ const App = () => {
       }
       catch (err) {
         console.log(err)
+        Alert.alert(
+          'Error',
+          "Error happen, Please save the file and restart the app.",
+          [
+            {
+              text : 'Cancel',
+              onPress : () => {},
+              style:'cancel'
+            }
+          ]
+        )
       } 
     }
   }
@@ -356,13 +368,21 @@ const App = () => {
         </Text>
       </View>
       <View style={styles.buttonContiner}>
-        <TouchableOpacity style={styles.buttonStyles} onPress={() => {startDiscovery()}}>
-          <Text style={styles.buttonTextStyle}>
+        <TouchableOpacity 
+          style={[styles.buttonStyles,{borderColor: isScanning? '#676767' : '#000000'}]} 
+          onPress={() => {startDiscovery()}}
+          disabled = {isScanning}
+          >
+          <Text style={[styles.buttonTextStyle,{color: isScanning? '#676767':'#000000'}]}>
             start
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.buttonStyles} onPress={() => {cancelDiscovery()}}>
-          <Text style={styles.buttonTextStyle}>
+        <TouchableOpacity 
+          style={[styles.buttonStyles,{borderColor: !isScanning? '#676767' : '#000000'}]} 
+          onPress={() => {cancelDiscovery()}}
+          disabled = {!isScanning}
+          >
+          <Text style={[styles.buttonTextStyle,{color: !isScanning? '#676767':'#000000'}]}>
             cancel
           </Text>
         </TouchableOpacity>
@@ -371,8 +391,12 @@ const App = () => {
        {rednerStatus()}
       </View>
       <View style={styles.buttonContiner}>
-        <TouchableOpacity style={styles.buttonStyles} onPress={() => {results()}}>
-          <Text style={styles.buttonTextStyle}>
+        <TouchableOpacity 
+          style={[styles.buttonStyles,{borderColor: list.length === 0 ? '#676767' : '#000000'}]} 
+          onPress={() => {results()}}
+          disabled = {list.length === 0}
+          >
+          <Text style={[styles.buttonTextStyle,{color: list.length === 0 ? '#676767':'#000000'}]}>
             save
           </Text>
         </TouchableOpacity>
@@ -431,6 +455,11 @@ const App = () => {
           }}
         />
       </View>
+      <View style={{alignItems:'center'}}>
+        <Text style={{fontSize:windowHeight/50}}>
+         devices list.length : {list.length}
+        </Text>
+      </View>
 
     </View>
   );
@@ -446,11 +475,13 @@ const styles = StyleSheet.create({
     justifyContent:'space-around'
   },
   buttonStyles:{
-    borderWidth:0.5,
+    borderWidth:1,
     borderRadius:5
   },
   buttonTextStyle:{
-    padding:windowHeight/100
+    padding:windowHeight/100,
+    fontSize:windowHeight/60,
+    fontWeight:'bold'
   },
   statusContiner:{
     alignItems:'center',
