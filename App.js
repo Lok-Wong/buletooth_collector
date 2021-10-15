@@ -272,81 +272,210 @@ const App = () => {
         </TouchableOpacity>
       </View>
       <View style={{borderBottomWidth:1,marginHorizontal:windowWidth/50,marginTop:windowHeight/100}}></View>
-      <View style={{flexDirection:'row'}}>
-        <View style={{flex:1,alignItems:'center',borderRightWidth:1}}>
-          <Text>
-            方向a
-          </Text>
-        </View>
-        <View style={{flex:1,alignItems:'center',borderLeftWidth:1}}>
-          <Text>
-            方向b
-          </Text>
-        </View>
-      </View>
-      <View>
-        <View style={{flexDirection:'row',justifyContent:'center',backgroundColor:'red'}}>
-          <View style={{flexDirection:'row',flex:1,justifyContent:'space-around'}}>
-            <View>
-              <Text>
-                私家車
-              </Text>
-              <Text>
-                {compactCarA}
-              </Text>
-              <TouchableOpacity>
-                <Text>
-                  +1
-                </Text>
-              </TouchableOpacity>
-            </View>
-            <View>
-              <Text>
-                電單車
-              </Text>
-              <Text>
-                {motorCycleA}
-              </Text>
-              <TouchableOpacity>
-                <Text>
-                  +1
-                </Text>
-              </TouchableOpacity>
-            </View>
+        <View style={{flexDirection:'row'}}>
+          <View style={{flex:1,alignItems:'center',borderRightWidth:1}}>
+            <Text style={{fontWeight:'bold',fontSize:windowHeight/40}}>
+              方向a
+            </Text>
+          </View>
+          <View style={{flex:1,alignItems:'center',borderLeftWidth:1}}>
+            <Text style={{fontWeight:'bold',fontSize:windowHeight/40}}>
+              方向b
+            </Text>
           </View>
         </View>
-        <View>
-          <View style={{flexDirection:'row',flex:1,justifyContent:'space-around'}}>
-            <View>
-              <Text>
-                私家車
+        <View style={{flexDirection:'row'}}>
+          <View style={{flex:1,borderRightWidth:1}}>
+            <View style={{flexDirection:'row',justifyContent:'space-around'}}>
+              <View style={{alignItems:'center'}}>
+                <Text style={styles.listFontStyle}>
+                  私家車
                 </Text>
-                <Text>
-                  {compactCarB}
+                <Text style={styles.listFontStyle}>
+                  {compactCarA}
                 </Text>
                 <TouchableOpacity>
-                  <Text>
+                  <Text style={styles.listFontStyle}>
                     +1
                   </Text>
                 </TouchableOpacity>
               </View>
-              <View>
-                <Text>
+              <View style={{alignItems:'center'}}>
+                <Text style={styles.listFontStyle}>
                   電單車
                 </Text>
-                <Text>
+                <Text style={styles.listFontStyle}>
                   {motorCycleA}
                 </Text>
                 <TouchableOpacity>
-                  <Text>
+                  <Text style={styles.listFontStyle}>
                     +1
                   </Text>
                 </TouchableOpacity>
+              </View>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                的士
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {taxtA}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                中型巴士
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {middleBusA}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                大型巴士
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {hugeBusA}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                旅遊巴
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {tourBusA}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                小型貨車
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {truckA}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                大型貨車
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {middleTruckA}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                其他
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {otherA}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                空
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {resverA}
+              </Text>
+            </View>
+          </View>
+          <View style={{flex:1,borderLeftWidth:1}}>
+            <View style={{flexDirection:'row',justifyContent:'space-around'}}>
+              <View style={{alignItems:'center'}}>
+                <Text style={styles.listFontStyle}>
+                  私家車
+                </Text>
+                <Text style={styles.listFontStyle}>
+                  {compactCarB}
+                </Text>
+                <TouchableOpacity>
+                  <Text style={styles.listFontStyle}>
+                    +1
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <View style={{alignItems:'center'}}>
+                <Text style={styles.listFontStyle}>
+                  電單車
+                </Text>
+                <Text style={styles.listFontStyle}>
+                  {motorCycleB}
+                </Text>
+                <TouchableOpacity>
+                  <Text style={styles.listFontStyle}>
+                    +1
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                的士
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {taxtB}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                中型巴士
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {middleBusB}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                大型巴士
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {hugeBusB}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                旅遊巴
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {tourBusB}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                小型貨車
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {truckB}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                大型貨車
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {middleTruckB}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                其他
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {otherB}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                空
+              </Text>
+              <Text style={styles.listFontStyle}>
+                {resverB}
+              </Text>
             </View>
           </View>
         </View>
-      </View>
     </View>
+
   );
 };
 
@@ -374,6 +503,14 @@ const styles = StyleSheet.create({
   },
   statusTextStyles:{
     fontSize:windowHeight/40
+  },
+  listStyle:{
+    flexDirection:'row',
+    justifyContent:'space-between',
+    paddingHorizontal:windowWidth/30
+  },
+  listFontStyle:{
+    fontSize:windowHeight/30
   }
 
 })
