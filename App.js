@@ -17,12 +17,9 @@ import {
   ScrollView,
   View,
   Text,
-  NativeModules,
-  NativeEventEmitter,
   Platform,
   PermissionsAndroid,
   FlatList,
-  TouchableHighlight,
   Dimensions,
   TouchableOpacity,
   ToastAndroid
@@ -43,27 +40,27 @@ const App = () => {
   const [list, setList] = useState([]);
   const stopRef = useRef(false);
 
-  const [compactCarA, setCompactCarA] = useState(0)
-  const [motorCycleA, setMotoCycleA] = useState(0)
-  const [taxtA, setTaxtA] = useState(0)
-  const [middleBusA, setMiddleBusA] = useState(0)
-  const [hugeBusA, setHugeBusA] =useState(0)
-  const [tourBusA, setTourBusA] = useState(0)
-  const [truckA, setTruckA] = useState(0)
-  const [middleTruckA, setMiddleTruckA] = useState(0)
-  const [otherA, setOtherA] = useState(0)
-  const [resverA, setResverA] =useState(0)
+  const [compactCarA, setCompactCarA] = useState(1)
+  const [motorCycleA, setMotoCycleA] = useState(1)
+  const [taxtA, setTaxtA] = useState(1)
+  const [middleBusA, setMiddleBusA] = useState(1)
+  const [hugeBusA, setHugeBusA] =useState(1)
+  const [tourBusA, setTourBusA] = useState(1)
+  const [truckA, setTruckA] = useState(1)
+  const [hugeTruckA, setHugeTruckA] = useState(1)
+  const [otherA, setOtherA] = useState(1)
+  const [resverA, setResverA] =useState(1)
 
-  const [compactCarB, setCompactCarB] = useState(0)
-  const [motorCycleB, setMotoCycleB] = useState(0)
-  const [taxtB, setTaxtB] = useState(0)
-  const [middleBusB, setMiddleBusB] = useState(0)
-  const [hugeBusB, setHugeBusB] =useState(0)
-  const [tourBusB, setTourBusB] = useState(0)
-  const [truckB, setTruckB] = useState(0)
-  const [middleTruckB, setMiddleTruckB] = useState(0)
-  const [otherB, setOtherB] = useState(0)
-  const [resverB, setResverB] =useState(0)
+  const [compactCarB, setCompactCarB] = useState(1)
+  const [motorCycleB, setMotoCycleB] = useState(1)
+  const [taxtB, setTaxtB] = useState(1)
+  const [middleBusB, setMiddleBusB] = useState(1)
+  const [hugeBusB, setHugeBusB] =useState(1)
+  const [tourBusB, setTourBusB] = useState(1)
+  const [truckB, setTruckB] = useState(1)
+  const [hugeTruckB, setHugeTruckB] = useState(1)
+  const [otherB, setOtherB] = useState(1)
+  const [resverB, setResverB] =useState(1)
 
 
   requestAccessFineLocationPermission = async() => {
@@ -101,30 +98,29 @@ const App = () => {
       const devices = await BluetoothSerial.discoverUnpairedDevices();
       const path = RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}.csv`
       const deviceList = []
-      console.log('devices: ' + JSON.stringify(devices))
-      
+
       devices.map((res) => {
-        console.log(res)
-         bleList= {
-            address : res.address,
-            class : res.class,
-            id : res.id,
-            name : res.name,
-            time : moment().format('MMMM DD YYYY, h:mm:ss a'),
-            index : uuid.v4()
-        }
+         bleList= [
+            res.address,
+            res.class,
+            res.name,
+            moment().format('MMMM DD YYYY,h:mm:ss a'),
+         ];
         deviceList.push(bleList)
         setList(prev=>[...prev,bleList])
-      })
-      RNFS.appendFile(path,jsonToCSV(deviceList),'utf8')
+      });
+
+      const headerString = 'Address,Class,Name,Time'
+      const rowString = deviceList.map(res => 
+        `${res[0]},${res[1]},${res[2]},${res[3]}\n`).join('')
+      const csvString = `${headerString}${rowString}`
+
+      RNFS.appendFile(path,rowString,'utf8')
       .then((res) => {
-        console.log('res: ' + res)
-        ToastAndroid.show(`append file ${path}`,ToastAndroid.LONG)
       })
       .catch((err) => {
-        RNFS.writeFile(path,jsonToCSV(deviceList),'utf8')
+        RNFS.writeFile(path,csvString,'utf8')
         .then((res) => {
-          ToastAndroid.show(`wrote file ${path}`,ToastAndroid.LONG)
         })
         .catch((err) => {
           console.warn('err: ' + err)
@@ -185,48 +181,77 @@ const App = () => {
     }
   }
 
-  readContent = () => {
-    const mainPath = RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}.csv`
-    const csvFile = jsonToCSV(list);
+  CountFunc = async(type,way,totalCount) => {
+   const path = await RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}-counting.csv`
+    countList = [
+      [
+      type,
+      totalCount,
+      way,
+      moment().format('MMM-DD-YYY,h:mm:ss-a') 
+      ]
+    ]
+    const headerString = 'Type,TotalCount,Direction,Time\n' ;
+    const rowString = await countList.map(res => `${res[0]},${res[1]},${res[2]},${res[3]}\n`).join('');
+    const csvString = `${headerString}${rowString}`
 
-    RNFS.readFile(mainPath,'utf8')
+    console.log('rowString: ' + rowString)
+
+    RNFS.appendFile(path,rowString,'utf8')
     .then((res) => {
-      RNFS.appendFile(mainPath,csvFile,'utf8')
-      .then((res) => {
-        ToastAndroid.show(`append file ${mainPath}`,ToastAndroid.LONG)
-      })
-      .catch((res) => {
-        console.warn('error: ' + res)
-      })
     })
-    .catch(error => {
-      ToastAndroid.show(`wrote file ${mainPath}`,ToastAndroid.LONG)
+    .catch((err) => {
+      RNFS.writeFile(path,csvString,'utf8')
+      .then((res) => {
+      })
+      .catch((err) => {
+        console.warn('error: ' + err +'' +'please restart tha app')
+      })
     })
   }
 
-  const results = async() => {
-    try {
-      const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-          PermissionsAndroid.PERMISSIONS.WRITE_MEDIA_STORAGE
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          console.log("Permission granted");
+  // readContent = () => {
+  //   const mainPath = RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}.csv`
+  //   const csvFile = jsonToCSV(list);
 
-          const csvFile = jsonToCSV(list);
-          const path = RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}.csv`
-          RNFS.writeFile(path,csvFile,'utf8')
-          .then((res) =>{
-            ToastAndroid.show(`wrote file ${path}`,ToastAndroid.LONG)
-            console.log(`wrote file ${path}`)
-            console.log(res)})
-      } else {
-          console.log('Permission denied');
-      }
-      } catch (err) {
-          console.warn(err);
-      }
-  } 
+  //   RNFS.readFile(mainPath,'utf8')
+  //   .then((res) => {
+  //     RNFS.appendFile(mainPath,csvFile,'utf8')
+  //     .then((res) => {
+  //       ToastAndroid.show(`append file ${mainPath}`,ToastAndroid.LONG)
+  //     })
+  //     .catch((res) => {
+  //       console.warn('error: ' + res)
+  //     })
+  //   })
+  //   .catch(error => {
+  //     ToastAndroid.show(`wrote file ${mainPath}`,ToastAndroid.LONG)
+  //   })
+  // }
+
+  // const results = async() => {
+  //   try {
+  //     const granted = await PermissionsAndroid.request(
+  //         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+  //         PermissionsAndroid.PERMISSIONS.WRITE_MEDIA_STORAGE
+  //     );
+  //     if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+  //         console.log("Permission granted");
+
+  //         const csvFile = jsonToCSV(list);
+  //         const path = RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}.csv`
+  //         RNFS.writeFile(path,csvFile,'utf8')
+  //         .then((res) =>{
+  //           ToastAndroid.show(`wrote file ${path}`,ToastAndroid.LONG)
+  //           console.log(`wrote file ${path}`)
+  //           console.log(res)})
+  //     } else {
+  //         console.log('Permission denied');
+  //     }
+  //     } catch (err) {
+  //         console.warn(err);
+  //     }
+  // } 
 
 
   return (
@@ -286,15 +311,149 @@ const App = () => {
         </View>
         <View style={{flexDirection:'row'}}>
           <View style={{flex:1,borderRightWidth:1}}>
+            
+            <View style={styles.listStyle}>
+              <TouchableOpacity
+              style={styles.buttonStyles}
+              onPress={() => {
+                setTaxtA(taxtA+1);
+                CountFunc('Taxt','A',taxtA)
+              }}
+              >
+                <Text style={styles.listFontStyle}>
+                  的士
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {taxtA-1}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <TouchableOpacity
+              style={styles.buttonStyles}
+                onPress={() => {
+                  setMiddleBusA(middleBusA+1);
+                  CountFunc('MiddleBus','A',middleBusA)
+                }}
+              >               
+                <Text style={styles.listFontStyle}>
+                  中型巴士
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {middleBusA-1}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+            <TouchableOpacity
+            style={styles.buttonStyles}
+              onPress={() => {
+                setHugeBusA(hugeBusA+1);
+                CountFunc('HugeBus','A',hugeBusA)
+              }}
+            >
+                <Text style={styles.listFontStyle}>
+                  大型巴士
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {hugeBusA-1}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+            <TouchableOpacity
+              style={styles.buttonStyles}
+                onPress={() => {
+                  setTourBusA(tourBusA+1);
+                  CountFunc('TourBus','A',tourBusA)
+                }}
+              >
+                <Text style={styles.listFontStyle}>
+                  旅遊巴
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {tourBusA-1}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+            <TouchableOpacity
+              style={styles.buttonStyles}
+                onPress={() => {
+                  setTruckA(truckA+1);
+                  CountFunc('TruckA','A',truckA)
+                }}
+              >
+                <Text style={styles.listFontStyle}>
+                  小型貨車
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {truckA-1}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+            <TouchableOpacity
+              style={styles.buttonStyles}
+                onPress={() => {
+                  setHugeTruckA(hugeTruckA+1);
+                  CountFunc('HugeTruck','A',hugeTruckA)
+                }}
+              >
+                <Text style={styles.listFontStyle}>
+                  大型貨車
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {hugeTruckA-1}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+            <TouchableOpacity
+              style={styles.buttonStyles}
+              onPress={() => {
+                setOtherA(otherA+1);
+                CountFunc('Other','A',otherA)
+              }}
+            >
+                <Text style={styles.listFontStyle}>
+                  其他
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {otherA-1}
+              </Text>
+            </View>
+            <View style={styles.listStyle}>
+              <TouchableOpacity
+                style={styles.buttonStyles}
+                onPress={() => {
+                  setResverA(resverA+1);
+                  CountFunc('Resver','A',resverA)
+                }}
+              >
+                <Text style={styles.listFontStyle}>
+                  空
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.listFontStyle}>
+                {resverA-1}
+              </Text>
+            </View>
             <View style={{flexDirection:'row',justifyContent:'space-around'}}>
               <View style={{alignItems:'center'}}>
                 <Text style={styles.listFontStyle}>
                   私家車
                 </Text>
                 <Text style={styles.listFontStyle}>
-                  {compactCarA}
+                  {compactCarA-1}
                 </Text>
-                <TouchableOpacity>
+                <TouchableOpacity 
+                style={styles.buttonStyles}
+                onPress={() => {
+                  setCompactCarA(compactCarA + 1);
+                  CountFunc('CompactCar','A',compactCarA);
+                }}>
                   <Text style={styles.listFontStyle}>
                     +1
                   </Text>
@@ -305,90 +464,156 @@ const App = () => {
                   電單車
                 </Text>
                 <Text style={styles.listFontStyle}>
-                  {motorCycleA}
+                  {motorCycleA-1}
                 </Text>
-                <TouchableOpacity>
+                <TouchableOpacity 
+                style={styles.buttonStyles}
+                onPress={() => {
+                  setMotoCycleA(motorCycleA + 1);
+                  CountFunc('motorCycle','A',motorCycleA);
+                }}>
                   <Text style={styles.listFontStyle}>
                     +1
                   </Text>
                 </TouchableOpacity>
               </View>
             </View>
+          </View>
+          <View style={{flex:1,borderLeftWidth:1}}>
             <View style={styles.listStyle}>
               <Text style={styles.listFontStyle}>
-                的士
+                {taxtB-1}
               </Text>
-              <Text style={styles.listFontStyle}>
-                {taxtA}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setTaxtB(taxtB+1);
+                  CountFunc('Taxi','B',taxtB)
+                }}
+              >                
+                <Text style={styles.listFontStyle}>
+                  的士
+                </Text> 
+              </TouchableOpacity>
             </View>
             <View style={styles.listStyle}>
+              <Text style={styles.listFontStyle}>
+                {middleBusB-1}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setMiddleBusB(middleBusB+1);
+                  CountFunc('MiddleBus','B',middleBusB)
+                }}
+              >              
               <Text style={styles.listFontStyle}>
                 中型巴士
               </Text>
-              <Text style={styles.listFontStyle}>
-                {middleBusA}
-              </Text>
+            </TouchableOpacity>
             </View>
             <View style={styles.listStyle}>
               <Text style={styles.listFontStyle}>
-                大型巴士
+                {hugeBusB-1}
               </Text>
-              <Text style={styles.listFontStyle}>
-                {hugeBusA}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setHugeBusB(hugeBusB+1);
+                  CountFunc('HugeBus','B',hugeBusB)
+                }}
+              >
+                <Text style={styles.listFontStyle}>
+                  大型巴士
+                </Text>
+              </TouchableOpacity>
             </View>
             <View style={styles.listStyle}>
               <Text style={styles.listFontStyle}>
-                旅遊巴
+                {tourBusB-1}
               </Text>
-              <Text style={styles.listFontStyle}>
-                {tourBusA}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setTourBusB(tourBusB+1);
+                  CountFunc('TourBus','B',tourBusB)
+                }}
+              >              
+                <Text style={styles.listFontStyle}>
+                  旅遊巴
+                </Text>
+              </TouchableOpacity>
             </View>
             <View style={styles.listStyle}>
               <Text style={styles.listFontStyle}>
-                小型貨車
+                {truckB-1}
               </Text>
-              <Text style={styles.listFontStyle}>
-                {truckA}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setTruckB(truckB+1);
+                  CountFunc('Truck','B',truckB)
+                }}
+              >
+                <Text style={styles.listFontStyle}>
+                  小型貨車
+                </Text>
+            </TouchableOpacity>
             </View>
             <View style={styles.listStyle}>
               <Text style={styles.listFontStyle}>
-                大型貨車
+                {hugeTruckB-1}
               </Text>
-              <Text style={styles.listFontStyle}>
-                {middleTruckA}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setHugeTruckB(hugeTruckB+1);
+                  CountFunc('HugeTruck','B',hugeTruckB)
+                }}
+              > 
+                <Text style={styles.listFontStyle}>
+                  大型貨車
+                </Text>
+              </TouchableOpacity>
             </View>
             <View style={styles.listStyle}>
               <Text style={styles.listFontStyle}>
-                其他
+                {otherB-1}
               </Text>
-              <Text style={styles.listFontStyle}>
-                {otherA}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setOtherB(otherB+1);
+                  CountFunc('Other','B',otherB)
+                }}
+              >
+                <Text style={styles.listFontStyle}>
+                  其他
+                </Text>
+              </TouchableOpacity>
             </View>
             <View style={styles.listStyle}>
               <Text style={styles.listFontStyle}>
-                空
+                {resverB-1}
               </Text>
-              <Text style={styles.listFontStyle}>
-                {resverA}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setResverB(resverB+1);
+                  CountFunc('Resver','B',resverB)
+                }}  
+              >
+                <Text style={styles.listFontStyle}>
+                  空
+                </Text>
+              </TouchableOpacity>
             </View>
-          </View>
-          <View style={{flex:1,borderLeftWidth:1}}>
             <View style={{flexDirection:'row',justifyContent:'space-around'}}>
               <View style={{alignItems:'center'}}>
                 <Text style={styles.listFontStyle}>
                   私家車
                 </Text>
                 <Text style={styles.listFontStyle}>
-                  {compactCarB}
+                  {compactCarB-1}
                 </Text>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setCompactCarB(compactCarB+1);
+                    CountFunc('CompactCar','B',compactCarB)
+                  }}
+               >
                   <Text style={styles.listFontStyle}>
                     +1
                   </Text>
@@ -401,76 +626,17 @@ const App = () => {
                 <Text style={styles.listFontStyle}>
                   {motorCycleB}
                 </Text>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setMotoCycleB(motorCycleB+1);
+                    CountFunc('MotorCycle','B',motorCycleB)
+                  }}
+                >
                   <Text style={styles.listFontStyle}>
                     +1
                   </Text>
                 </TouchableOpacity>
               </View>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                的士
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {taxtB}
-              </Text>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                中型巴士
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {middleBusB}
-              </Text>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                大型巴士
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {hugeBusB}
-              </Text>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                旅遊巴
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {tourBusB}
-              </Text>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                小型貨車
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {truckB}
-              </Text>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                大型貨車
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {middleTruckB}
-              </Text>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                其他
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {otherB}
-              </Text>
-            </View>
-            <View style={styles.listStyle}>
-              <Text style={styles.listFontStyle}>
-                空
-              </Text>
-              <Text style={styles.listFontStyle}>
-                {resverB}
-              </Text>
             </View>
           </View>
         </View>
@@ -507,7 +673,7 @@ const styles = StyleSheet.create({
   listStyle:{
     flexDirection:'row',
     justifyContent:'space-between',
-    paddingHorizontal:windowWidth/30
+    padding:windowWidth/50
   },
   listFontStyle:{
     fontSize:windowHeight/30
