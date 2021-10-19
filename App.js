@@ -374,7 +374,7 @@ const App = () => {
                 style={styles.buttonStylesList}
                   onPress={() => {
                     setTruckA(truckA+1);
-                    CountFunc('TruckA','A',truckA)
+                    CountFunc('Truck','A',truckA)
                   }}
                 >
                 <Text style={styles.listFontStyle}>
