@@ -186,8 +186,8 @@ const App = () => {
     }
   }
 
-  CountFunc = async(type,way,totalCount) => {
-   const path = await RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}-counting.csv`
+  CountFunc = (type,way,totalCount) => {
+   const path =  RNFS.DownloadDirectoryPath + `/${moment().format('MMMM-DD-YYYY')}-counting.txt`
     countList = [
       [
       type,
@@ -197,7 +197,7 @@ const App = () => {
       ]
     ]
     const headerString = 'Type,TotalCount,Direction,Time\n' ;
-    const rowString = await countList.map(res => `${res[0]},${res[1]},${res[2]},${res[3]}\n`).join('');
+    const rowString = `${type},${totalCount},${way},${moment().format('MMM-DD-YYYY-h:mm:ss-a')}\n`
     const csvString = `${headerString}${rowString}`
 
     console.log('rowString: ' + rowString)
@@ -643,10 +643,11 @@ const App = () => {
                 </Text>
                 <TouchableOpacity
                   style={styles.buttonStylesListUnder}
-                  onPress={() => {
+                  onPressIn={() => {
                     setMotoCycleB(motorCycleB+1);
                     CountFunc('MotorCycle','B',motorCycleB)
                   }}
+                  
                 >
                   <Text style={styles.listFontStyle}>
                     +1
@@ -662,7 +663,7 @@ const App = () => {
                 </Text>
                 <TouchableOpacity
                   style={styles.buttonStylesListUnder}
-                  onPress={() => {
+                  onPressIn={() => {
                     setCompactCarB(compactCarB+1);
                     CountFunc('CompactCar','B',compactCarB)
                   }}
