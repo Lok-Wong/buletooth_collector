@@ -1,10 +1,3 @@
-/**
- * Sample BLE React Native App
- *
- * @format
- * @flow strict-local
- */
-
  import React, {
   useState,
   useEffect,
@@ -25,6 +18,8 @@ import BluetoothSerial, { isConnected } from 'react-native-bluetooth-serial-next
 import moment from 'moment'
 import RNFS, { appendFile } from 'react-native-fs'
 import { TouchableOpacity,GestureHandlerRootView } from 'react-native-gesture-handler';
+import Geolocation from '@react-native-community/geolocation';
+
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -59,10 +54,13 @@ const App = () => {
   const [hugeTruckB, setHugeTruckB] = useState(1)
   const [otherB, setOtherB] = useState(1)
   const [resverB, setResverB] =useState(1)
+  const [latitude, setLatitude] = useState()
+  const [longitude, setLongitude] = useState()
 
-  useEffect(()=> {
-    console.log((RNFS.ExternalDirectoryPath   ))
-  },[])
+
+  useEffect(() => {
+    getGeoLocation()
+  },[list])
 
   requestAccessFineLocationPermission = async() => {
     const granted = await PermissionsAndroid.request(
@@ -106,22 +104,23 @@ const App = () => {
             res.class,
             res.name,
             moment().format('MMMM DD YYYY,h:mm:ss a'),
+            latitude,
+            longitude
          ];
+         console.log('bleList: ' + bleList )
         deviceList.push(bleList)
         setList(prev=>[...prev,bleList])
       });
 
       const rowString = deviceList.map(res => 
-        `${res[0]},${res[1]},${res[2]},${res[3]}\n`).join('')
+        `${res[0]},${res[1]},${res[2]},${res[3]},${res[4]},${res[5]}\n`).join('')
 
       RNFS.appendFile(path,rowString,'utf8')
       .then((res) => {
-        console.log(res+' append')
       })
       .catch((err) => {
         RNFS.writeFile(path,rowString,'utf8')
         .then((res) => {
-          console.log(res+' saved')
         })
         .catch((err) => {
           console.warn('err: ' + err)
@@ -228,6 +227,12 @@ const App = () => {
     setHugeTruckB(1)
     setOtherB(1)
     setResverB(1)
+  }
+
+  getGeoLocation = () => {
+    Geolocation.getCurrentPosition(
+      (info) => {setLatitude(info.coords.latitude);setLongitude(info.coords.longitude)},
+      (err) => console.log(err));
   }
 
   return (
@@ -689,6 +694,11 @@ const App = () => {
             <Text style={{fontSize:windowHeight/30,fontWeight:'bold',color:'red'}}>
               *請先填寫你的調查員編號及調查地點
             </Text>
+            <TouchableOpacity onPress={() => {getGeoLocation()}}>
+              <Text>
+                Testing
+              </Text>
+            </TouchableOpacity>
           </View>
           }
       </View>
