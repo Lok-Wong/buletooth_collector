@@ -99,7 +99,7 @@ const App = () => {
 
     console.log(stopRef.current)
 
-    while (autoScanning===true){
+    while (autoScanning===true){ 
 
       try{
       setIsScanning(true)
@@ -238,7 +238,17 @@ const App = () => {
   }
 
   getGeoLocation = () => {
-   
+    Geolocation.getCurrentPosition(
+      (info) => {
+        console.log('GG')
+        setLatitude(info.coords.latitude);
+        setLongitude(info.coords.longitude);
+      },
+      (err) => console.log(err)),
+      {
+        maximumAge : 0,
+      }    
+    console.warn('Latitude: ' + latitude +' , ' + 'Longitude: ' + longitude)
   }
 
   return (
