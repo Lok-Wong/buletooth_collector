@@ -57,10 +57,19 @@ const App = () => {
   const [latitude, setLatitude] = useState()
   const [longitude, setLongitude] = useState()
 
-
   useEffect(() => {
-    getGeoLocation()
-  },[list])
+    Geolocation.getCurrentPosition(
+      (info) => {
+        console.log('GG')
+        setLatitude(info.coords.latitude);
+        setLongitude(info.coords.longitude);
+      },
+      (err) => console.log(err)),
+      {
+        maximumAge : 0,
+      }    
+    console.warn('Latitude: ' + latitude +' , ' + 'Longitude: ' + longitude)
+    },[list])
 
   requestAccessFineLocationPermission = async() => {
     const granted = await PermissionsAndroid.request(
@@ -107,7 +116,6 @@ const App = () => {
             latitude,
             longitude
          ];
-         console.log('bleList: ' + bleList )
         deviceList.push(bleList)
         setList(prev=>[...prev,bleList])
       });
@@ -230,21 +238,19 @@ const App = () => {
   }
 
   getGeoLocation = () => {
-    Geolocation.getCurrentPosition(
-      (info) => {setLatitude(info.coords.latitude);setLongitude(info.coords.longitude)},
-      (err) => console.log(err));
+   
   }
 
   return (
     <GestureHandlerRootView>
       <View>
-        <View style={styles.HeaderContiner}>
+        {/* <View style={styles.HeaderContiner}>
           <Text style={{fontSize:windowHeight/50,fontWeight:'bold'}}>
             UMTEC
           </Text>
-        </View>
+        </View> */}
         <View style={styles.buttonContiner}>
-          <View style={{justifyContent:'center',alignItems:'flex-start',paddingLeft:windowWidth/80}}>
+          <View style={{justifyContent:'center',alignItems:'flex-start',paddingLeft:windowWidth/80,flex:1,backgroundColor:'red'}}>
             <View style={{flexDirection:'row',alignItems:'center',padding:windowHeight/100}}>
               <TextInput
                 onChangeText={(res) => { setUserNum(res)}}
