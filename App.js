@@ -57,19 +57,19 @@ const App = () => {
   const [latitude, setLatitude] = useState()
   const [longitude, setLongitude] = useState()
 
-  useEffect(() => {
-    Geolocation.getCurrentPosition(
-      (info) => {
-        console.log('GG')
-        setLatitude(info.coords.latitude);
-        setLongitude(info.coords.longitude);
-      },
-      (err) => console.log(err)),
-      {
-        maximumAge : 0,
-      }    
-    console.warn('Latitude: ' + latitude +' , ' + 'Longitude: ' + longitude)
-    },[list])
+  // useEffect(() => {
+  //   Geolocation.getCurrentPosition(
+  //     (info) => {
+  //       console.log('GG')
+  //       setLatitude(info.coords.latitude);
+  //       setLongitude(info.coords.longitude);
+  //     },
+  //     (err) => console.log(err)),
+  //     {
+  //       maximumAge : 0,
+  //     }    
+  //   console.warn('Latitude: ' + latitude +' , ' + 'Longitude: ' + longitude)
+  //   },[list])
 
   requestAccessFineLocationPermission = async() => {
     const granted = await PermissionsAndroid.request(
@@ -112,12 +112,15 @@ const App = () => {
             res.address,
             res.class,
             res.name,
+            res.type,
+            res.rssi,
             moment().format('MMMM DD YYYY,h:mm:ss a'),
             latitude,
             longitude
          ];
         deviceList.push(bleList)
         setList(prev=>[...prev,bleList])
+        console.log('bleList: ' + JSON.stringify(res))
       });
 
       const rowString = deviceList.map(res => 
