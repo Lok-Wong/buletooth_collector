@@ -60,6 +60,42 @@ const App = () => {
   const [longitude, setLongitude] = useState()
   const [isLogged, setIsLogged] = useState(false)
 
+  creatFolder = async () => {
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+        {
+          title: "Permission",
+          message: "swahiliPodcast needs to read storage "
+        }
+      );
+      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+            //DO SOMETHING
+               // get a list of files and directories in the main bundle
+        RNFS.readDir(RNFS.ExternalStorageDirectoryPath ) // On Android, use "RNFS.DocumentDirectoryPath" (MainBundlePath is not defined)
+                        .then((result) => {
+                     //
+                     let appFolder = 'projectB'
+                     let path = RNFS.ExternalStorageDirectoryPath+'/'+appFolder;
+                     RNFS.mkdir(path).catch((error)=>{console.log(error)})
+               
+                 }).catch((err) => {
+               console.log(err.message, err.code);
+                });
+        
+            //END OF DOING SOMETHINGS
+    
+      } else {
+        console.log(
+          "Permission Denied!",
+          "You need to give  permission to see contacts"
+        );
+      }
+    } catch (err) {
+     console.log(err);
+    }
+  }
+
   useEffect(() => {
     const backAction = () => {
       Alert.alert("注意", "你真的要退出程序嗎？", [
@@ -128,7 +164,8 @@ const App = () => {
       try{
       setIsScanning(true)
       const devices = await BluetoothSerial.discoverUnpairedDevices();
-      const path = RNFS.ExternalDirectoryPath + `/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}.csv`
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/`
+      const path = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}.csv`
       const deviceList = []
 
       devices.map((res) => {
@@ -139,7 +176,9 @@ const App = () => {
             res.type,
             moment().format('MMMM DD YYYY,h:mm:ss a'),
             latitude,
-            longitude
+            longitude,
+            userNum,
+            locations
          ];
         deviceList.push(bleList)
         setList(prev=>[...prev,bleList])
@@ -147,12 +186,13 @@ const App = () => {
       });
 
       const rowString = deviceList.map(res => 
-        `${res[0]},${res[1]},${res[2]},${res[3]},${res[4]},${res[5]},${res[6]}\n`).join('')
+        `${res[0]},${res[1]},${res[2]},${res[3]},${res[4]},${res[5]},${res[6]},${res[7]},${res[8]}\n`).join('')
 
       RNFS.appendFile(path,rowString,'utf8')
       .then((res) => {
       })
       .catch((err) => {
+        RNFS.mkdir(folderPath)
         RNFS.writeFile(path,rowString,'utf8')
         .then((res) => {
         })
@@ -229,10 +269,12 @@ const App = () => {
         }
       )
     
-    const path =  RNFS.ExternalDirectoryPath + `/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}-counting.csv`
-    const rowString = `${type},${way},${Date().toLocaleString()}\n`
+    const folderPath = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/`
+    const path = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}-counting.csv`
+    const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations}\n`
     RNFS.appendFile(path,rowString,'utf8')
     .catch((err) => {
+      RNFS.mkdir(folderPath)
       RNFS.writeFile(path,rowString,'utf8')
       .catch((err) => {
         console.warn('error: ' + err +'' +'please restart tha app')
@@ -264,7 +306,7 @@ const App = () => {
   }
 
   resetBlueToothList = () => {
-    setList(0)
+    setList([])
   }
 
   getGeoLocation = () => {
@@ -791,6 +833,16 @@ const App = () => {
               <Text>
                 登入
               </Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => {
+              console.log(RNFS.DocumentDirectoryPath)
+              creatFolder()
+            }}>
+              <View>
+                <Text>
+                  Testing
+                </Text>
+              </View>
             </TouchableOpacity>
           </View>
         </TouchableWithoutFeedback>
