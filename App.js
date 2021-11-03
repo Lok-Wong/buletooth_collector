@@ -20,8 +20,7 @@ import BluetoothSerial, { isConnected } from 'react-native-bluetooth-serial-next
 import moment from 'moment'
 import RNFS, { appendFile } from 'react-native-fs'
 import {  TouchableOpacity, TouchableWithoutFeedback , GestureHandlerRootView } from 'react-native-gesture-handler';
-import Geolocation from '@react-native-community/geolocation';
-
+import Geolocation from 'react-native-geolocation-service';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -31,6 +30,8 @@ const App = () => {
   const [autoScanning, setAutoScanning] =  useState(true);
   const [list, setList] = useState([]);
   const stopRef = useRef(false);
+  const longitudeRef = useRef();
+  const latitudeRef = useRef();
 
   const [userNum, setUserNum] = useState()
   const [locations, setLocations] = useState()
@@ -56,8 +57,6 @@ const App = () => {
   const [hugeTruckB, setHugeTruckB] = useState(1)
   const [otherB, setOtherB] = useState(1)
   const [resverB, setResverB] =useState(1)
-  const [latitude, setLatitude] = useState()
-  const [longitude, setLongitude] = useState()
   const [isLogged, setIsLogged] = useState(false)
 
   creatFolder = async () => {
@@ -73,18 +72,15 @@ const App = () => {
             //DO SOMETHING
                // get a list of files and directories in the main bundle
         RNFS.readDir(RNFS.ExternalStorageDirectoryPath ) // On Android, use "RNFS.DocumentDirectoryPath" (MainBundlePath is not defined)
-                        .then((result) => {
-                     //
-                     let appFolder = 'projectB'
-                     let path = RNFS.ExternalStorageDirectoryPath+'/'+appFolder;
-                     RNFS.mkdir(path).catch((error)=>{console.log(error)})
-               
-                 }).catch((err) => {
-               console.log(err.message, err.code);
-                });
-        
-            //END OF DOING SOMETHINGS
-    
+        .then((result) => {
+        //
+        let appFolder = 'projectB'
+        let path = RNFS.ExternalStorageDirectoryPath+'/'+appFolder;
+        RNFS.mkdir(path).catch((error)=>{console.log(error)})
+        })
+        .catch((err) => {
+        console.log(err.message, err.code);
+        });
       } else {
         console.log(
           "Permission Denied!",
@@ -95,6 +91,17 @@ const App = () => {
      console.log(err);
     }
   }
+
+  // getFinLocationPermission = async () => {
+  //   const abc = await PermissionsAndroid.request(
+  //     PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+  //     {
+  //       title: "Permission",
+  //       message: "swahiliPodcast needs to read storage "
+  //     }
+  //   );
+  //   console.log(abc)
+  // }
 
   useEffect(() => {
     const backAction = () => {
@@ -116,20 +123,6 @@ const App = () => {
 
     return () => backHandler.remove();
   }, []);
-
-  // useEffect(() => {
-  //   Geolocation.getCurrentPosition(
-  //     (info) => {
-  //       console.log('GG')
-  //       setLatitude(info.coords.latitude);
-  //       setLongitude(info.coords.longitude);
-  //     },
-  //     (err) => console.log(err)),
-  //     {
-  //       maximumAge : 0,
-  //     }    
-  //   console.warn('Latitude: ' + latitude +' , ' + 'Longitude: ' + longitude)
-  //   },[list])
 
   requestAccessFineLocationPermission = async() => {
     const granted = await PermissionsAndroid.request(
@@ -157,16 +150,26 @@ const App = () => {
     await BluetoothSerial.requestEnable();
     setAutoScanning(true)
 
-    console.log(stopRef.current)
-
     while (autoScanning===true){ 
+      Geolocation.getCurrentPosition(
+        (info) => {
+          console.log('GG: ' + JSON.stringify(info))
+            latitudeRef.current=info.coords.latitude
+            longitudeRef.current=info.coords.longitude
+        },
+        (err) => console.log(err),
+        {
+          enableHighAccuracy: true,
+          timeout: 200000,
+          maximumAge: 360
+        })
 
       try{
       setIsScanning(true)
       const devices = await BluetoothSerial.discoverUnpairedDevices();
       const folderPath = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/`
       const path = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}.csv`
-      const deviceList = []
+      const deviceList = []  
 
       devices.map((res) => {
          bleList= [
@@ -175,8 +178,8 @@ const App = () => {
             res.name,
             res.type,
             moment().format('MMMM DD YYYY,h:mm:ss a'),
-            latitude,
-            longitude,
+            latitudeRef.current,
+            longitudeRef.current,
             userNum,
             locations
          ];
@@ -204,6 +207,7 @@ const App = () => {
         await setIsScanning(false)
         console.log('break')
         stopRef.current = false
+        Geolocation.stopObserving()
         break;
         }
       }
@@ -235,7 +239,7 @@ const App = () => {
         duration: 2000
       });
     }
-  }
+  }     
 
 
   rednerStatus = () => {
@@ -797,6 +801,9 @@ const App = () => {
                   </Text>
                 </TouchableOpacity>
               </View>
+              <Text>
+                {latitudeRef.current},{longitudeRef.current}
+              </Text>
             </View>
         </View>
         :
@@ -835,12 +842,19 @@ const App = () => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => {
-              console.log(RNFS.DocumentDirectoryPath)
-              creatFolder()
+              getFinLocationPermission()
             }}>
               <View>
                 <Text>
                   Testing
+                </Text>
+
+                <Text>
+                latitude: {latitudeRef.current}
+                </Text>
+
+                <Text>
+                longitude:{longitudeRef.current}
                 </Text>
               </View>
             </TouchableOpacity>
