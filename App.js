@@ -160,7 +160,7 @@ const App = () => {
         (err) => console.log(err),
         {
           enableHighAccuracy: true,
-          timeout: 200000,
+          timeout: 20000,
           maximumAge: 360
         })
 
