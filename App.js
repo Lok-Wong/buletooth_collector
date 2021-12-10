@@ -21,6 +21,10 @@ import moment from 'moment'
 import RNFS, { appendFile } from 'react-native-fs'
 import {  TouchableOpacity, TouchableWithoutFeedback , GestureHandlerRootView } from 'react-native-gesture-handler';
 import Geolocation from 'react-native-geolocation-service';
+import RNBluetoothClassic, {
+  BluetoothDevice
+} from 'react-native-bluetooth-classic';
+
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -160,23 +164,24 @@ const App = () => {
         (err) => console.log(err),
         {
           enableHighAccuracy: true,
-          timeout: 20000,
+          timeout: 5000,
           maximumAge: 360
         })
 
       try{
       setIsScanning(true)
-      const devices = await BluetoothSerial.discoverUnpairedDevices();
+      const devices = await RNBluetoothClassic.startDiscovery();
       const folderPath = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/`
       const path = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}.csv`
       const deviceList = []  
 
       devices.map((res) => {
          bleList= [
-            res.address,
-            res.class,
-            res.name,
-            res.type,
+            res._nativeDevice.address,
+            res._nativeDevice.majorClass,
+            res._nativeDevice.name,
+            res._nativeDevice.BlueToothType,
+            res._nativeDevice.extra.rssi,
             moment().format('MMMM DD YYYY,h:mm:ss a'),
             latitudeRef.current,
             longitudeRef.current,
@@ -189,7 +194,7 @@ const App = () => {
       });
 
       const rowString = deviceList.map(res => 
-        `${res[0]},${res[1]},${res[2]},${res[3]},${res[4]},${res[5]},${res[6]},${res[7]},${res[8]}\n`).join('')
+        `${res[0]},${res[1]},${res[2]},${res[3]},${res[4]},${res[5]},${res[6]},${res[7]},${res[8]},${res[9]}\n`).join('')
 
       RNFS.appendFile(path,rowString,'utf8')
       .then((res) => {
@@ -357,6 +362,7 @@ const App = () => {
       );
     }
   }
+
 
   return (
     <GestureHandlerRootView>
@@ -844,17 +850,9 @@ const App = () => {
             <TouchableOpacity onPress={() => {
               getFinLocationPermission()
             }}>
-              <View>
+              <View style={{marginTop: windowHeight/3}}>
                 <Text>
-                  Testing
-                </Text>
-
-                <Text>
-                latitude: {latitudeRef.current}
-                </Text>
-
-                <Text>
-                longitude:{longitudeRef.current}
+                  Version : 1.1
                 </Text>
               </View>
             </TouchableOpacity>
