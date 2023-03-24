@@ -12,7 +12,9 @@ import {
   Dimensions,
   ToastAndroid,
   Keyboard,
-  BackHandler
+  BackHandler,
+  AppState,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 
@@ -33,7 +35,7 @@ const App = () => {
   const [isScanning, setIsScanning] = useState(false);
   const [autoScanning, setAutoScanning] =  useState(true);
   const [list, setList] = useState([]);
-  const stopRef = useRef(false);
+  const stopRef = useRef(true);
   const longitudeRef = useRef();
   const latitudeRef = useRef();
 
@@ -61,7 +63,48 @@ const App = () => {
   const [hugeTruckB, setHugeTruckB] = useState(1)
   const [otherB, setOtherB] = useState(1)
   const [resverB, setResverB] =useState(1)
+
+
+  const [compactCarC, setCompactCarC] = useState(1)
+  const [motorCycleC, setMotoCycleC] = useState(1)
+  const [taxtC, setTaxtC] = useState(1)
+  const [middleBusC, setMiddleBusC] = useState(1)
+  const [hugeBusC, setHugeBusC] =useState(1)
+  const [tourBusC, setTourBusC] = useState(1)
+  const [truckC, setTruckC] = useState(1)
+  const [hugeTruckC, setHugeTruckC] = useState(1)
+  const [otherC, setOtherC] = useState(1)
+  const [resverC, setResverC] =useState(1)
+
+
+  const [compactCarD, setCompactCarD] = useState(1)
+  const [motorCycleD, setMotoCycleD] = useState(1)
+  const [taxtD, setTaxtD] = useState(1)
+  const [middleBusD, setMiddleBusD] = useState(1)
+  const [hugeBusD, setHugeBusD] =useState(1)
+  const [tourBusD, setTourBusD] = useState(1)
+  const [truckD, setTruckD] = useState(1)
+  const [hugeTruckD, setHugeTruckD] = useState(1)
+  const [otherD, setOtherD] = useState(1)
+  const [resverD, setResverD] =useState(1)
+
   const [isLogged, setIsLogged] = useState(false)
+  const [typeA, setTypeA] = useState()
+  const [typeB, setTypeB] = useState()
+  const [typeC, setTypeC] = useState()
+  const [typeD, setTypeD] = useState()
+
+  const [positionA, setPositionA] = useState()
+  const [positionB, setPositionB] = useState()
+  const [positionC, setPositionC] = useState()
+  const [positionD, setPositionD] = useState()
+
+
+  const [startTime, setStartTime] = useState()
+
+  const appState = useRef(AppState.currentState);
+  const [appStateVisible, setAppStateVisible] = useState(appState.current);
+
 
   creatFolder = async () => {
     try {
@@ -78,7 +121,7 @@ const App = () => {
         RNFS.readDir(RNFS.ExternalStorageDirectoryPath ) // On Android, use "RNFS.DocumentDirectoryPath" (MainBundlePath is not defined)
         .then((result) => {
         //
-        let appFolder = 'projectB'
+        let appFolder = 'UMTEC/TravelCounting2022'
         let path = RNFS.ExternalStorageDirectoryPath+'/'+appFolder;
         RNFS.mkdir(path).catch((error)=>{console.log(error)})
         })
@@ -108,6 +151,32 @@ const App = () => {
   // }
 
   useEffect(() => {
+    const subscription = AppState.addEventListener("change", nextAppState => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === "active"
+      ) {
+        startDiscovery()
+      }
+
+      if (
+        appState.current.match(/inactive|active/) &&
+        nextAppState === "background"
+      ) {
+        cancelDiscoverys()
+        
+      }
+
+      appState.current = nextAppState;
+      setAppStateVisible(appState.current);
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
     const backAction = () => {
       Alert.alert("注意", "你真的要退出程序嗎？", [
         {
@@ -127,6 +196,7 @@ const App = () => {
 
     return () => backHandler.remove();
   }, []);
+
 
   requestAccessFineLocationPermission = async() => {
     const granted = await PermissionsAndroid.request(
@@ -150,29 +220,17 @@ const App = () => {
   };
   
   startDiscovery = async () => {
-    await requestAccessFineLocationPermission();
-    await BluetoothSerial.requestEnable();
+    stopRef.current = false
+   
     setAutoScanning(true)
 
-    while (autoScanning===true){ 
-      Geolocation.getCurrentPosition(
-        (info) => {
-          console.log('GG: ' + JSON.stringify(info))
-            latitudeRef.current=info.coords.latitude
-            longitudeRef.current=info.coords.longitude
-        },
-        (err) => console.log(err),
-        {
-          enableHighAccuracy: true,
-          timeout: 5000,
-          maximumAge: 360
-        })
+    while (stopRef.current===false){ 
 
       try{
       setIsScanning(true)
-      const devices = await RNBluetoothClassic.startDiscovery();
-      const folderPath = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/`
-      const path = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}.csv`
+      let devices = await RNBluetoothClassic.startDiscovery();
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/`
+      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-buleTooth.csv`
       const deviceList = []  
 
       devices.map((res) => {
@@ -183,15 +241,15 @@ const App = () => {
             res._nativeDevice.BlueToothType,
             res._nativeDevice.extra.rssi,
             moment().format('MMMM DD YYYY,h:mm:ss a'),
-            latitudeRef.current,
-            longitudeRef.current,
+            // latitudeRef.current,
+            // longitudeRef.current,
             userNum,
             locations
          ];
         deviceList.push(bleList)
         setList(prev=>[...prev,bleList])
-        console.log('bleList: ' + JSON.stringify(res))
-      });
+      }
+      );
 
       const rowString = deviceList.map(res => 
         `${res[0]},${res[1]},${res[2]},${res[3]},${res[4]},${res[5]},${res[6]},${res[7]},${res[8]},${res[9]}\n`).join('')
@@ -208,16 +266,15 @@ const App = () => {
           console.warn('err: ' + err)
         })
       })
-        if (stopRef.current === true) {
-        await setIsScanning(false)
-        console.log('break')
-        stopRef.current = false
-        Geolocation.stopObserving()
-        break;
-        }
+        // if (stopRef.current === true) {
+        // await setIsScanning(false)
+        // console.log('break')
+        // stopRef.current = false
+        // Geolocation.stopObserving()
+        // break;
+        // }
       }
       catch (err) {
-        console.log(err)
         Alert.alert(
           'Error',
           "Error happen, Please restart the app.",
@@ -233,23 +290,24 @@ const App = () => {
     }
   }
 
-  cancelDiscovery = async () => {
+  cancelDiscoverys = async () => {
     stopRef.current = true
-    console.log(stopRef.current)
+    setAutoScanning(false)
+
     try {
-      await BluetoothSerial.cancelDiscovery();
+      let cancelled = await RNBluetoothClassic.cancelDiscovery();
     } catch(error) {
-      ToastAndroid.show({
+      Toast.show({
         text: `Error occurred while attempting to cancel discover devices`,
         duration: 2000
       });
     }
-  }     
+  }  
 
 
   rednerStatus = () => {
-    switch (isScanning) {
-      case true:
+    switch (stopRef.current) {
+      case false:
         return(
           <Text style={[styles.statusTextStyles,{color:'green'}]}>
            scanning...
@@ -264,8 +322,21 @@ const App = () => {
     }
   }
 
-  CountFunc = async (type,way) => {
-    await PermissionsAndroid.request(
+  CountFunc = async (type,way,position) => {
+    if (!typeA | !typeB | !typeC | !typeD) {
+      Alert.alert(
+        "Error",
+        `請先輸入方向`,
+        [
+          {
+            text: "確定",
+            onPress: () => console.log("Cancel Pressed"),
+            style: "cancel"
+          },
+        ]
+      );
+    } else {
+      await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         {
           title: 'Access file writting',
@@ -277,18 +348,18 @@ const App = () => {
           buttonPositive: 'OK'
         }
       )
-    
-    const folderPath = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/`
-    const path = RNFS.ExternalStorageDirectoryPath + `/projectB/${userNum}/${userNum}-${locations.toLowerCase()}-${moment().format('MMMM-DD-YYYY')}-counting.csv`
-    const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations}\n`
-    RNFS.appendFile(path,rowString,'utf8')
-    .catch((err) => {
-      RNFS.mkdir(folderPath)
-      RNFS.writeFile(path,rowString,'utf8')
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/`
+      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-counting.csv`
+      const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position}\n`
+      RNFS.appendFile(path,rowString,'utf8')
       .catch((err) => {
-        console.warn('error: ' + err +'' +'please restart tha app')
+        RNFS.mkdir(folderPath)
+        RNFS.writeFile(path,rowString,'utf8')
+        .catch((err) => {
+          console.warn('error: ' + err +'' +'please restart tha app')
+        })
       })
-    })
+      }
   }
 
   resetCount = () => {
@@ -312,24 +383,53 @@ const App = () => {
     setHugeTruckB(1)
     setOtherB(1)
     setResverB(1)
+    setCompactCarC(1)
+    setMotoCycleC(1)
+    setTaxtC(1)
+    setMiddleBusC(1)
+    setHugeBusC(1)
+    setTourBusC(1)
+    setTruckC(1)
+    setHugeTruckC(1)
+    setOtherC(1)
+    setResverC(1)
+    setCompactCarD(1)
+    setMotoCycleD(1)
+    setTaxtD(1)
+    setMiddleBusD(1)
+    setHugeBusD(1)
+    setTourBusD(1)
+    setTruckD(1)
+    setHugeTruckD(1)
+    setOtherD(1)
+    setResverD(1)
   }
 
   resetBlueToothList = () => {
     setList([])
   }
 
-  getGeoLocation = () => {
-    Geolocation.getCurrentPosition(
-      (info) => {
-        console.log('GG')
-        setLatitude(info.coords.latitude);
-        setLongitude(info.coords.longitude);
-      },
-      (err) => console.log(err)),
-      {
-        maximumAge : 0,
-      }    
-    console.warn('Latitude: ' + latitude +' , ' + 'Longitude: ' + longitude)
+  // getGeoLocation = () => {
+  //   Geolocation.getCurrentPosition(
+  //     (info) => {
+  //       console.log('GG')
+  //       setLatitude(info.coords.latitude);
+  //       setLongitude(info.coords.longitude);
+  //     },
+  //     (err) => console.log(err)),
+  //     {
+  //       maximumAge : 0,
+  //     }    
+  //   console.warn('Latitude: ' + latitude +' , ' + 'Longitude: ' + longitude)
+  // }
+
+  loginAndCreateFolder = async () => {
+    setIsLogged(true)
+    setStartTime(moment().format('MMMM-DD-YYYY-H-mm-ss'));
+    
+    await requestAccessFineLocationPermission();
+    await BluetoothSerial.requestEnable();
+
   }
 
   logInAlert = () => {
@@ -344,7 +444,7 @@ const App = () => {
           onPress: () => console.log("Cancel Pressed"),
           style: "cancel"
         },
-        { text: "確定", onPress: () => setIsLogged(true) }
+        { text: "確定", onPress: () => loginAndCreateFolder() }
       ]
     );
     }
@@ -365,9 +465,9 @@ const App = () => {
 
 
   return (
-    <GestureHandlerRootView>
+    <GestureHandlerRootView style={{flex:1}}>
       { isLogged ?
-        <View>
+        <View style={{flex:1}}>
           <View style={styles.buttonContiner}>
             <TouchableOpacity 
               style={{alignItems:'center',justifyContent:'center',paddingHorizontal:windowWidth/40}}
@@ -383,28 +483,46 @@ const App = () => {
 
             <View style={{alignItems:'center',justifyContent:'center',paddingHorizontal:windowWidth/40}}>
               <Text style={{fontSize:windowHeight/60,fontWeight:'bold',paddingVertical:windowHeight/100}}>
+                重設車輛數目
+              </Text>
+            
+              <View style={{paddingHorizontal:windowWidth/20,justifyContent:'center'}}>
+                <TouchableOpacity 
+                  style={[styles.buttonStyles]} 
+                  onPress={() => {resetCount()}}
+                  >
+                  <Text style={[styles.buttonTextStyle,{color:'#000000'}]}>
+                    Reset
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              {/* <Text>
+                {latitudeRef.current},{longitudeRef.current}
+              </Text> */}
+            </View>
+
+            <View style={{alignItems:'center',justifyContent:'center',paddingHorizontal:windowWidth/40}}>
+              <Text style={{fontSize:windowHeight/60,fontWeight:'bold',paddingVertical:windowHeight/100}}>
                 藍牙搜索器
               </Text>
               {
-                isScanning === false ? 
+                stopRef.current === true ? 
                 <View style={{paddingHorizontal:windowWidth/20,justifyContent:'center'}}>
                   <TouchableOpacity 
-                    style={[styles.buttonStyles,{borderColor: isScanning? '#676767' : '#000000'}]} 
+                    style={[styles.buttonStyles,{borderColor : '#000000'}]} 
                     onPress={() => {startDiscovery()}}
-                    disabled = {isScanning}
                     >
-                    <Text style={[styles.buttonTextStyle,{color: isScanning? '#676767':'#000000'}]}>
+                    <Text style={[styles.buttonTextStyle,{color:'#000000'}]}>
                       Scan
                     </Text>
                   </TouchableOpacity>
                 </View>
               :
                 <TouchableOpacity 
-                  style={[styles.buttonStyles,{borderColor: !isScanning? '#676767' : '#000000'}]} 
-                  onPress={() => {cancelDiscovery()}}
-                  disabled = {!isScanning}
+                  style={[styles.buttonStyles,{borderColor:'#000000'}]} 
+                  onPress={() => {cancelDiscoverys()}}
                 >
-                  <Text style={[styles.buttonTextStyle,{color: !isScanning? '#676767':'#000000'}]}>
+                  <Text style={[styles.buttonTextStyle,{color:'#000000'}]}>
                     cancel
                   </Text>
                 </TouchableOpacity>
@@ -423,6 +541,7 @@ const App = () => {
               <TouchableOpacity 
                 style={[styles.buttonStyles]} 
                 onPress={() => {resetBlueToothList()}}
+                disabled={isScanning}
                 >
                 <Text style={[styles.buttonTextStyle,{color: isScanning? '#676767':'#000000'}]}>
                   Reset
@@ -430,387 +549,456 @@ const App = () => {
               </TouchableOpacity>
             </View>
           </View>
-          <View style={{borderBottomWidth:1,marginHorizontal:windowWidth/50,marginTop:windowHeight/100}}></View>
-            <View style={{flexDirection:'row'}}>
-              { userNum && locations ?
-              <View style={{flex:1,alignItems:'center',borderRightWidth:1}}>
-                <Text style={{fontWeight:'bold',fontSize:windowHeight/40}}>
-                  方向a
-                </Text>
+
+          <View style={{borderBottomWidth:1}}></View>
+          
+          <View style={{flex:1}}>
+            <View style ={{flex:0.7}}>
+              <View style={{flexDirection:'row'}}>
+                { userNum && locations ?
+                <View style={{flex:1,borderRightWidth:1,alignItems:'center',padding:windowHeight/100,flexDirection:'row',justifyContent:'space-between'}}>
+                  <Text>
+                    方向:
+                  </Text>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/8,height:windowHeight/24}}
+                    placeholder = "方向"
+                    onChangeText = {prop => setTypeA(prop)}
+                    value = {typeA}
+                  />
+                  <Text>
+                    地點:
+                  </Text>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/8,height:windowHeight/24}}
+                    placeholder = "地點"
+                    onChangeText = {prop => setPositionA(prop)}
+                    value = {positionA}
+                  />
+                </View>           
+                :
+                null
+                }
+                {userNum && locations ?
+                <View style={{flex:1,borderRightWidth:1,alignItems:'center',padding:windowHeight/100,flexDirection:'row',justifyContent:'space-around'}}>
+                  <Text>
+                    方向:
+                  </Text>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/5.5,height:windowHeight/24}}
+                    placeholder = "請先輸入方向"
+                    onChangeText = {prop => setTypeB(prop)}
+                    value = {typeB}
+                  />
+                  <Text>
+                    地點:
+                  </Text>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/6.5,height:windowHeight/24}}
+                    placeholder = "請輸入地點"
+                    onChangeText = {prop => setPositionB(prop)}
+                    value = {positionB}
+                  />
+                </View>
+                :
+                null
+                }
               </View>
-              :
-              null
-              }
-              {userNum && locations ?
-              <View style={{flex:1,alignItems:'center',borderLeftWidth:1}}>
-                <Text style={{fontWeight:'bold',fontSize:windowHeight/40}}>
-                  方向b
-                </Text>
-              </View>
-              :
-              null
-              }
+
+              <View style={{flexDirection:'row',flex:1,height:windowHeight}}>
+                
+                { typeA & positionA ?
+                  <View style={{flex:1,borderRightWidth:1,justifyContent:'flex-end',paddingVertical:windowHeight/50}}>
+                    {/* <View style={styles.listStyle}>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setHugeBusA(hugeBusA+1);
+                          CountFunc('Bus',typeA,positionA)
+                        }}
+                      >
+                        <Text style={styles.listFontStyle}>
+                          巴士
+                        </Text>
+                      </TouchableOpacity>
+                      <Text style={styles.listFontStyle}>
+                        {hugeBusA-1}
+                      </Text>
+                    </View> */}
+                    <View style={styles.listStyle}>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setMiddleBusA(middleBusA+1);
+                          CountFunc('hugeVehicle',typeA,positionA)
+                        }}
+                      >               
+                        <Text style={styles.listFontStyle}>
+                          大型車輛
+                        </Text>
+                      </TouchableOpacity>
+                      <Text style={styles.listFontStyle}>
+                        {middleBusA-1}
+                      </Text>
+                    </View>
+                    <View style={{flexDirection:'row',justifyContent:'space-around'}}>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          普通車輛
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {compactCarA-1}
+                        </Text>
+                        <TouchableOpacity 
+                        style={styles.buttonStylesListUnder}
+                        onPress={() => {
+                          setCompactCarA(compactCarA + 1);
+                          CountFunc('CompactCar',typeA,positionA);
+                        }}>
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          電單車/單車
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {motorCycleA-1}
+                        </Text>
+                        <TouchableOpacity 
+                        style={styles.buttonStylesListUnder}
+                        onPress={() => {
+                          setMotoCycleA(motorCycleA + 1);
+                          CountFunc('MotorCycle/bicycle',typeA,positionA);
+                        }}>
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                  :
+                  <View style={{flex:1,borderRightWidth:1,alignItems:'center',justifyContent:'center'}}>
+                    <Text style={{fontSize:windowWidth/23}}>
+                      請於上方輸入方向及地點
+                    </Text>
+                  </View>
+                }
+
+                { typeB & positionB ?
+                  <View style={{flex:1,borderLeftWidth:1,justifyContent:'flex-end',paddingVertical:windowHeight/50}}>      
+                    {/* <View style={styles.listStyle}>
+                      <Text style={styles.listFontStyle}>
+                        {hugeBusB-1}
+                      </Text>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setHugeBusB(hugeBusB+1);
+                          CountFunc('Bus',typeB,positionB)
+                        }}
+                      >
+                        <Text style={styles.listFontStyle}>
+                          巴士
+                        </Text>
+                      </TouchableOpacity>
+                    </View> */}
+                    <View style={styles.listStyle}>
+                      <Text style={styles.listFontStyle}>
+                        {middleBusB-1}
+                      </Text>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setMiddleBusB(middleBusB+1);
+                          CountFunc('hugeVehicle',typeB,positionB)
+                        }}
+                      >              
+                      <Text style={styles.listFontStyle}>
+                        大型車輛
+                      </Text>
+                    </TouchableOpacity>
+                    </View>
+                    <View style={{flexDirection:'row',justifyContent:'space-around'}}>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          電單車/單車
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {motorCycleB-1}
+                        </Text>
+                        <TouchableOpacity
+                          style={styles.buttonStylesListUnder}
+                          onPressIn={() => {
+                            setMotoCycleB(motorCycleB+1);
+                            CountFunc('MotorCycle/bicycle',typeB,positionB)
+                          }}
+                          
+                        >
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          普通車輛
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {compactCarB-1}
+                        </Text>
+                        <TouchableOpacity
+                          style={styles.buttonStylesListUnder}
+                          onPressIn={() => {
+                            setCompactCarB(compactCarB+1);
+                            CountFunc('CompactCar',typeB,positionB)
+                          }}
+                      >
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                  :
+                  <View style={{flex:1,borderRightWidth:1,alignItems:'center',justifyContent:'center'}}>
+                    <Text style={{fontSize:windowWidth/23}}>
+                      請於上方輸入方向及地點
+                    </Text>
+                  </View>
+                }
+              </View> 
             </View>
-            <View style={{flexDirection:'row'}}>
-              <View style={{flex:1,borderRightWidth:1}}>
-                <View style={styles.listStyle}>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                    onPress={() => {
-                      setResverA(resverA+1);
-                      CountFunc('Resver','A',resverA)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      空
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {resverA-1}
-                  </Text>
-                </View>
-                <View style={styles.listStyle}>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                    onPress={() => {
-                      setOtherA(otherA+1);
-                      CountFunc('Other','A',otherA)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      其他
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {otherA-1}
-                  </Text>
-                </View>
-                <View style={styles.listStyle}>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                      onPress={() => {
-                        setTruckA(truckA+1);
-                        CountFunc('Truck','A',truckA)
-                      }}
-                    >
-                    <Text style={styles.listFontStyle}>
-                      小型貨車
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {truckA-1}
-                  </Text>
-                </View>
-                <View style={styles.listStyle}>
-                <TouchableOpacity
-                  style={styles.buttonStylesList}
-                    onPress={() => {
-                      setHugeTruckA(hugeTruckA+1);
-                      CountFunc('HugeTruck','A',hugeTruckA)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      大型貨車
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {hugeTruckA-1}
-                  </Text>
-                </View>
-                <View style={styles.listStyle}>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                      onPress={() => {
-                        setTourBusA(tourBusA+1);
-                        CountFunc('TourBus','A',tourBusA)
-                      }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      旅遊巴
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {tourBusA-1}
-                  </Text>
-                </View>
-                <View style={styles.listStyle}>
-                  <TouchableOpacity
-                  style={styles.buttonStylesList}
-                    onPress={() => {
-                      setHugeBusA(hugeBusA+1);
-                      CountFunc('HugeBus','A',hugeBusA)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      大型巴士
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {hugeBusA-1}
-                  </Text>
-                </View>
-                <View style={styles.listStyle}>
-                  <TouchableOpacity
-                  style={styles.buttonStylesList}
-                    onPress={() => {
-                      setMiddleBusA(middleBusA+1);
-                      CountFunc('MiddleBus','A',middleBusA)
-                    }}
-                  >               
-                    <Text style={styles.listFontStyle}>
-                      中型巴士
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {middleBusA-1}
-                  </Text>
-                </View>
-                <View style={styles.listStyle}>
-                  <TouchableOpacity
-                  style={styles.buttonStylesList}
-                  onPress={() => {
-                    setTaxtA(taxtA+1);
-                    CountFunc('Taxi','A',taxtA)
-                  }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      的士
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={styles.listFontStyle}>
-                    {taxtA-1}
-                  </Text>
-                </View>
-                <View style={{flexDirection:'row',justifyContent:'space-around'}}>
-                  <View style={{alignItems:'center'}}>
-                    <Text style={styles.listFontStyle}>
-                      私家車
-                    </Text>
-                    <Text style={styles.listFontStyle}>
-                      {compactCarA-1}
-                    </Text>
-                    <TouchableOpacity 
-                    style={styles.buttonStylesListUnder}
-                    onPress={() => {
-                      setCompactCarA(compactCarA + 1);
-                      CountFunc('CompactCar','A',compactCarA);
-                    }}>
-                      <Text style={styles.listFontStyle}>
-                        +1
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={{alignItems:'center'}}>
-                    <Text style={styles.listFontStyle}>
-                      電單車
-                    </Text>
-                    <Text style={styles.listFontStyle}>
-                      {motorCycleA-1}
-                    </Text>
-                    <TouchableOpacity 
-                    style={styles.buttonStylesListUnder}
-                    onPress={() => {
-                      setMotoCycleA(motorCycleA + 1);
-                      CountFunc('MotorCycle','A',motorCycleA);
-                    }}>
-                      <Text style={styles.listFontStyle}>
-                        +1
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-              <View style={{flex:1,borderLeftWidth:1}}>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {resverB-1}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                    onPress={() => {
-                      setResverB(resverB+1);
-                      CountFunc('Resver','B',resverB)
-                    }}  
-                  >
-                    <Text style={styles.listFontStyle}>
-                      空
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {otherB-1}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                    onPress={() => {
-                      setOtherB(otherB+1);
-                      CountFunc('Other','B',otherB)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      其他
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {hugeTruckB-1}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                    onPress={() => {
-                      setHugeTruckB(hugeTruckB+1);
-                      CountFunc('HugeTruck','B',hugeTruckB)
-                    }}
-                  > 
-                    <Text style={styles.listFontStyle}>
-                      大型貨車
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {truckB-1}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                    onPress={() => {
-                      setTruckB(truckB+1);
-                      CountFunc('Truck','B',truckB)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      小型貨車
-                    </Text>
-                </TouchableOpacity>
-                </View>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {tourBusB-1}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.buttonStylesList}
-                    onPress={() => {
-                      setTourBusB(tourBusB+1);
-                      CountFunc('TourBus','B',tourBusB)
-                    }}
-                  >              
-                    <Text style={styles.listFontStyle}>
-                      旅遊巴
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {hugeBusB-1}
-                  </Text>
-                  <TouchableOpacity
-                  style={styles.buttonStylesList}
-                    onPress={() => {
-                      setHugeBusB(hugeBusB+1);
-                      CountFunc('HugeBus','B',hugeBusB)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      大型巴士
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {middleBusB-1}
-                  </Text>
-                  <TouchableOpacity
-                  style={styles.buttonStylesList}
-                    onPress={() => {
-                      setMiddleBusB(middleBusB+1);
-                      CountFunc('MiddleBus','B',middleBusB)
-                    }}
-                  >              
-                  <Text style={styles.listFontStyle}>
-                    中型巴士
-                  </Text>
-                </TouchableOpacity>
-                </View>
-                <View style={styles.listStyle}>
-                  <Text style={styles.listFontStyle}>
-                    {taxtB-1}
-                  </Text>
-                  <TouchableOpacity
-                  style={styles.buttonStylesList}
-                    onPress={() => {
-                      setTaxtB(taxtB+1);
-                      CountFunc('Taxi','B',taxtB)
-                    }}
-                  >                
-                    <Text style={styles.listFontStyle}>
-                      的士
-                    </Text> 
-                  </TouchableOpacity>
-                </View>
-                <View style={{flexDirection:'row',justifyContent:'space-around'}}>
-                  <View style={{alignItems:'center'}}>
-                    <Text style={styles.listFontStyle}>
-                      電單車
-                    </Text>
-                    <Text style={styles.listFontStyle}>
-                      {motorCycleB-1}
-                    </Text>
-                    <TouchableOpacity
-                      style={styles.buttonStylesListUnder}
-                      onPressIn={() => {
-                        setMotoCycleB(motorCycleB+1);
-                        CountFunc('MotorCycle','B',motorCycleB)
-                      }}
-                      
-                    >
-                      <Text style={styles.listFontStyle}>
-                        +1
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={{alignItems:'center'}}>
-                    <Text style={styles.listFontStyle}>
-                      私家車
-                    </Text>
-                    <Text style={styles.listFontStyle}>
-                      {compactCarB-1}
-                    </Text>
-                    <TouchableOpacity
-                      style={styles.buttonStylesListUnder}
-                      onPressIn={() => {
-                        setCompactCarB(compactCarB+1);
-                        CountFunc('CompactCar','B',compactCarB)
-                      }}
-                  >
-                      <Text style={styles.listFontStyle}>
-                        +1
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            </View>      
-            <View style={{alignItems:'center',justifyContent:'center',paddingHorizontal:windowWidth/40}}>
-              <Text style={{fontSize:windowHeight/60,fontWeight:'bold',paddingVertical:windowHeight/100}}>
-                重設數車數目
-              </Text>
+
+            <View style={{borderBottomWidth:1}}></View>
             
-              <View style={{paddingHorizontal:windowWidth/20,justifyContent:'center'}}>
-                <TouchableOpacity 
-                  style={[styles.buttonStyles]} 
-                  onPress={() => {resetCount()}}
-                  >
-                  <Text style={[styles.buttonTextStyle,{color: isScanning? '#676767':'#000000'}]}>
-                    Reset
+            {/* <View style ={{flex:0.5}}>
+              <View style={{flexDirection:'row'}}>
+                { userNum && locations ?
+                <View style={{flex:1,borderRightWidth:1,alignItems:'center',padding:windowHeight/100,flexDirection:'row',justifyContent:'space-around'}}>
+                  <Text>
+                    方向:
                   </Text>
-                </TouchableOpacity>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/5.5,height:windowHeight/24}}
+                    placeholder = "請先輸入方向"
+                    onChangeText = {prop => setTypeC(prop)}
+                    value = {typeC}
+                  />
+                  <Text>
+                    地點:
+                  </Text>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/6.5,height:windowHeight/24}}
+                    placeholder = "請輸入地點"
+                    onChangeText = {prop => setPositionC(prop)}
+                    value = {positionC}
+                  />
+                </View>
+                :
+                null
+                }
+                {userNum && locations ?
+                <View style={{flex:1,borderRightWidth:1,alignItems:'center',padding:windowHeight/100,flexDirection:'row',justifyContent:'space-around'}}>
+                  <Text>
+                    方向:
+                  </Text>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/5.5,height:windowHeight/24}}
+                    placeholder = "請先輸入方向"
+                    onChangeText = {prop => setTypeD(prop)}
+                    value = {typeD}
+
+                  />
+                  <Text>
+                    地點:
+                  </Text>
+                  <TextInput 
+                    style={{fontWeight:'bold',fontSize:windowHeight/70,width:windowWidth/6.5,height:windowHeight/24}}
+                    placeholder = "請輸入地點"
+                    onChangeText = {prop => setPositionD(prop)}
+                    value = {positionD}
+                  />
+                </View>
+                :
+                null
+                }
               </View>
-              <Text>
-                {latitudeRef.current},{longitudeRef.current}
-              </Text>
-            </View>
+
+              <View style={{flexDirection:'row',flex:1}}>
+                
+                { typeC & positionC?
+                  <View style={{flex:1,borderRightWidth:1,justifyContent:'flex-end',paddingVertical:windowHeight/50}}>
+                    <View style={styles.listStyle}>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setHugeBusC(hugeBusC+1);
+                          CountFunc('Bus',typeC,positionC)
+                        }}
+                      >
+                        <Text style={styles.listFontStyle}>
+                          巴士
+                        </Text>
+                      </TouchableOpacity>
+                      <Text style={styles.listFontStyle}>
+                        {hugeBusC-1}
+                      </Text>
+                    </View>
+                    <View style={styles.listStyle}>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setMiddleBusC(middleBusC+1);
+                          CountFunc('hugeVehicle',typeC,positionC)
+                        }}
+                      >               
+                        <Text style={styles.listFontStyle}>
+                          大型車輛
+                        </Text>
+                      </TouchableOpacity>
+                      <Text style={styles.listFontStyle}>
+                        {middleBusC-1}
+                      </Text>
+                    </View>
+                    <View style={{flexDirection:'row',justifyContent:'space-around'}}>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          普通車輛
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {compactCarC-1}
+                        </Text>
+                        <TouchableOpacity 
+                        style={styles.buttonStylesListUnder}
+                        onPress={() => {
+                          setCompactCarC(compactCarC + 1);
+                          CountFunc('CompactCar',typeC,positionC);
+                        }}>
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          電單車/單車
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {motorCycleC-1}
+                        </Text>
+                        <TouchableOpacity 
+                        style={styles.buttonStylesListUnder}
+                        onPress={() => {
+                          setMotoCycleC(motorCycleC + 1);
+                          CountFunc('MotorCycle/bicycle',typeC,positionC);
+                        }}>
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                  :
+                  <View style={{flex:1,borderRightWidth:1,alignItems:'center',justifyContent:'center'}}>
+                    <Text style={{fontSize:windowWidth/23}}>
+                      請於上方輸入方向及地點
+                    </Text>
+                  </View>
+                }
+
+                { typeD & positionD?
+                  <View style={{flex:1,borderLeftWidth:1,justifyContent:'flex-end',paddingVertical:windowHeight/50}}>      
+                    <View style={styles.listStyle}>
+                      <Text style={styles.listFontStyle}>
+                        {hugeBusD-1}
+                      </Text>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setHugeBusD(hugeBusD+1);
+                          CountFunc('Bus',typeD,positionD)
+                        }}
+                      >
+                        <Text style={styles.listFontStyle}>
+                          巴士
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                    <View style={styles.listStyle}>
+                      <Text style={styles.listFontStyle}>
+                        {middleBusD-1}
+                      </Text>
+                      <TouchableOpacity
+                      style={styles.buttonStylesList}
+                        onPress={() => {
+                          setMiddleBusD(middleBusD+1);
+                          CountFunc('hugeVehicle',typeD,positionD)
+                        }}
+                      >              
+                      <Text style={styles.listFontStyle}>
+                        大型車輛
+                      </Text>
+                    </TouchableOpacity>
+                    </View>
+                    <View style={{flexDirection:'row',justifyContent:'space-around'}}>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          電單車/單車
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {motorCycleD-1}
+                        </Text>
+                        <TouchableOpacity
+                          style={styles.buttonStylesListUnder}
+                          onPressIn={() => {
+                            setMotoCycleD(motorCycleD+1);
+                            CountFunc('MotorCycle/bicycle',typeD,positionD)
+                          }}
+                          
+                        >
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                      <View style={{alignItems:'center'}}>
+                        <Text style={styles.listFontStyle}>
+                          普通車輛
+                        </Text>
+                        <Text style={styles.listFontStyle}>
+                          {compactCarD-1}
+                        </Text>
+                        <TouchableOpacity
+                          style={styles.buttonStylesListUnder}
+                          onPressIn={() => {
+                            setCompactCarD(compactCarD+1);
+                            CountFunc('CompactCar',typeD,positionD)
+                          }}
+                      >
+                          <Text style={styles.listFontStyle}>
+                            +1
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                  :
+                  <View style={{flex:1,borderRightWidth:1,alignItems:'center',justifyContent:'center'}}>
+                    <Text style={{fontSize:windowWidth/23}}>
+                      請於上方輸入方向及地點
+                    </Text>
+                  </View>
+                }
+              </View> 
+            </View> */}
+
+          </View> 
         </View>
         :
         <TouchableWithoutFeedback onPress={() => {Keyboard.dismiss()}}>
@@ -840,7 +1028,6 @@ const App = () => {
             />
             <TouchableOpacity 
               style={[styles.buttonStylesListUnder,{marginTop:windowHeight/100}]}
-              onPressIn = {() => {console.log('gg')}}
               onPress = {() => {logInAlert()}}
             >
               <Text>
@@ -848,11 +1035,10 @@ const App = () => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => {
-              getFinLocationPermission()
             }}>
               <View style={{marginTop: windowHeight/3}}>
                 <Text>
-                  Version : 1.1
+                  Version : 1.2.5
                 </Text>
               </View>
             </TouchableOpacity>
@@ -872,7 +1058,8 @@ const styles = StyleSheet.create({
   buttonContiner:{
     flexDirection:'row',
     alignItems:'center',
-    justifyContent:'center'
+    justifyContent:'center',
+    flex:0.2
   },
   buttonStyles:{
     borderWidth:1,
@@ -934,6 +1121,9 @@ const styles = StyleSheet.create({
   },
   textInputStyle:{
     width:windowWidth/3,  
+  },
+  directionNoticed:{
+    marginTop:windowHeight/100
   }
 })
 
