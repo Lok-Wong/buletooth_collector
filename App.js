@@ -323,19 +323,7 @@ const App = () => {
   }
 
   CountFunc = async (type, way, position) => {
-    if (!typeA || !typeB) {
-      Alert.alert(
-        "Error",
-        `請先輸入方向`,
-        [
-          {
-            text: "確定",
-            onPress: () => console.log("Cancel Pressed"),
-            style: "cancel"
-          },
-        ]
-      );
-    } else {
+   {
       await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         {
@@ -363,46 +351,61 @@ const App = () => {
   }
 
   resetCount = () => {
-    setCompactCarA(1)
-    setMotoCycleA(1)
-    setTaxtA(1)
-    setMiddleBusA(1)
-    setHugeBusA(1)
-    setTourBusA(1)
-    setTruckA(1)
-    setHugeTruckA(1)
-    setOtherA(1)
-    setResverA(1)
-    setCompactCarB(1)
-    setMotoCycleB(1)
-    setTaxtB(1)
-    setMiddleBusB(1)
-    setHugeBusB(1)
-    setTourBusB(1)
-    setTruckB(1)
-    setHugeTruckB(1)
-    setOtherB(1)
-    setResverB(1)
-    setCompactCarC(1)
-    setMotoCycleC(1)
-    setTaxtC(1)
-    setMiddleBusC(1)
-    setHugeBusC(1)
-    setTourBusC(1)
-    setTruckC(1)
-    setHugeTruckC(1)
-    setOtherC(1)
-    setResverC(1)
-    setCompactCarD(1)
-    setMotoCycleD(1)
-    setTaxtD(1)
-    setMiddleBusD(1)
-    setHugeBusD(1)
-    setTourBusD(1)
-    setTruckD(1)
-    setHugeTruckD(1)
-    setOtherD(1)
-    setResverD(1)
+    Alert.alert(
+      "確認",
+      "確認要重設以下車輛數目?",
+      [
+        {
+          text: "否",
+          style: "cancel"
+        },
+        {
+          text: "是",
+          onPress: () => {
+            setCompactCarA(1)
+            setMotoCycleA(1)
+            setTaxtA(1)
+            setMiddleBusA(1)
+            setHugeBusA(1)
+            setTourBusA(1)
+            setTruckA(1)
+            setHugeTruckA(1)
+            setOtherA(1)
+            setResverA(1)
+            setCompactCarB(1)
+            setMotoCycleB(1)
+            setTaxtB(1)
+            setMiddleBusB(1)
+            setHugeBusB(1)
+            setTourBusB(1)
+            setTruckB(1)
+            setHugeTruckB(1)
+            setOtherB(1)
+            setResverB(1)
+            setCompactCarC(1)
+            setMotoCycleC(1)
+            setTaxtC(1)
+            setMiddleBusC(1)
+            setHugeBusC(1)
+            setTourBusC(1)
+            setTruckC(1)
+            setHugeTruckC(1)
+            setOtherC(1)
+            setResverC(1)
+            setCompactCarD(1)
+            setMotoCycleD(1)
+            setTaxtD(1)
+            setMiddleBusD(1)
+            setHugeBusD(1)
+            setTourBusD(1)
+            setTruckD(1)
+            setHugeTruckD(1)
+            setOtherD(1)
+            setResverD(1)
+          }
+        }
+      ]
+    )
   }
 
   resetBlueToothList = () => {
