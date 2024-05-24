@@ -42,6 +42,7 @@ const App = () => {
   const [userNum, setUserNum] = useState()
   const [locations, setLocations] = useState()
 
+  const [humanA, setHumanA] = useState(1)
   const [compactCarA, setCompactCarA] = useState(1)
   const [motorCycleA, setMotoCycleA] = useState(1)
   const [taxtA, setTaxtA] = useState(1)
@@ -53,6 +54,7 @@ const App = () => {
   const [otherA, setOtherA] = useState(1)
   const [resverA, setResverA] = useState(1)
 
+  const [humanB, setHumanB] = useState(1)
   const [compactCarB, setCompactCarB] = useState(1)
   const [motorCycleB, setMotoCycleB] = useState(1)
   const [taxtB, setTaxtB] = useState(1)
@@ -323,7 +325,7 @@ const App = () => {
   }
 
   CountFunc = async (type, way, position) => {
-   {
+    {
       await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         {
@@ -336,8 +338,8 @@ const App = () => {
           buttonPositive: 'OK'
         }
       )
-      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/`
-      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-counting.csv`
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2024/${userNum}/`
+      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2024/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-counting.csv`
       const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position}\n`
       RNFS.appendFile(path, rowString, 'utf8')
         .catch((err) => {
@@ -362,6 +364,7 @@ const App = () => {
         {
           text: "是",
           onPress: () => {
+            setHumanA(1)
             setCompactCarA(1)
             setMotoCycleA(1)
             setTaxtA(1)
@@ -372,6 +375,7 @@ const App = () => {
             setHugeTruckA(1)
             setOtherA(1)
             setResverA(1)
+            setHumanB(1)
             setCompactCarB(1)
             setMotoCycleB(1)
             setTaxtB(1)
@@ -882,6 +886,90 @@ const App = () => {
             </View>
 
             <View style={{ borderBottomWidth: 1 }}></View>
+
+            <View style={{ flexDirection: "row", flex: 0.3 }}>
+              <View style={{ flex: 0.5,borderRightWidth:0.5 }}>
+              {typeA && positionA ?
+
+                <View style={{ alignItems: "center" }}>
+                  <Text style={{ fontSize: windowHeight / 38 }}>
+                    {humanA - 1}
+                  </Text>
+                  <TouchableOpacity
+                    style={{
+                      marginTop: windowHeight / 70,
+                      justifyContent: 'center',
+                      borderRadius: 10,
+                      padding: windowHeight / 300,
+                      width: windowWidth / 2.5,
+                      height: windowHeight / 7,
+                      alignItems: 'center',
+                      backgroundColor: 'pink',
+                      shadowColor: "#000",
+                      shadowOffset: {
+                        width: 0,
+                        height: 2,
+                      },
+                      shadowOpacity: 0.25,
+                      shadowRadius: 3.84,
+                      elevation: 2,
+                    }}
+                    onPress={() => {
+                      setHumanA(humanA + 1);
+                      CountFunc('human', typeA, positionA)
+                    }}
+                  >
+                    <Text style={styles.listFontStyle}>
+                      人
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                :
+                null
+              }
+              </View>
+              <View style={{ flex: 0.5,borderLeftWidth:0.5 }}>
+              {typeB && positionB ?
+
+                <View style={{ alignItems: "center" }}>
+                  <Text style={{ fontSize: windowHeight / 38 }}>
+                    {humanB - 1}
+                  </Text>
+                  <TouchableOpacity
+                    style={{
+                      marginTop: windowHeight / 70,
+                      justifyContent: 'center',
+                      borderRadius: 10,
+                      padding: windowHeight / 300,
+                      width: windowWidth / 2.5,
+                      height: windowHeight / 7,
+                      alignItems: 'center',
+                      backgroundColor: 'pink',
+                      shadowColor: "#000",
+                      shadowOffset: {
+                        width: 0,
+                        height: 2,
+                      },
+                      shadowOpacity: 0.25,
+                      shadowRadius: 3.84,
+                      elevation: 2,
+                    }}
+                    onPress={() => {
+                      setHumanB(humanB + 1);
+                      CountFunc('human', typeB, positionB)
+                    }}
+                  >
+                    <Text style={styles.listFontStyle}>
+                      人
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                :
+                null
+              }
+              </View>
+            </View>
+
 
             {/* <View style ={{flex:0.5}}>
               <View style={{flexDirection:'row'}}>
