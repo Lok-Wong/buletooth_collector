@@ -582,6 +582,15 @@ const App = () => {
                       onChangeText={prop => { setTypeA(prop) }}
                       value={typeA}
                     />
+                     <TouchableOpacity
+                          style={styles.buttonStylesCancel}
+                          onPress={() => {
+                            setPlateA('')
+                          }}>
+                          <Text style={styles.listFontStyle}>
+                            消除
+                          </Text>
+                        </TouchableOpacity>
                    
                   </View>
                   :
@@ -598,6 +607,16 @@ const App = () => {
                       onChangeText={prop => setTypeB(prop)}
                       value={typeB}
                     />
+                     <TouchableOpacity
+                          style={styles.buttonStylesCancel}
+                          onPressIn={() => {
+                            setPlateB('')
+                          }}
+                        >
+                          <Text style={styles.listFontStyle}>
+                            消除
+                          </Text>
+                        </TouchableOpacity>
                   
                   </View>
                   :
@@ -630,6 +649,13 @@ const App = () => {
                         <TouchableOpacity
                           style={styles.buttonStylesListUnder}
                           onPress={(prop) => {
+                            console.log(plateA.length)
+                            if (
+                              plateA.length != 4
+                            ) {
+                              ToastAndroid.show('車牌號碼要4位數!!', ToastAndroid.SHORT);
+                              return;
+                            }
                             CountFunc('plateA', typeA, plateA);
                           }}>
                           <Text style={styles.listFontStyle}>
@@ -637,16 +663,7 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                       </View>
-                      <View style={{ alignItems: 'center' }}>
-                        <TouchableOpacity
-                          style={styles.buttonStylesListUnder}
-                          onPress={() => {
-                            setPlateA('')
-                          }}>
-                          <Text style={styles.listFontStyle}>
-                            消除
-                          </Text>
-                        </TouchableOpacity>
+                      <View style={{ alignItems: 'center' }}>                     
                       </View>
                     </View>
                   </View>
@@ -683,6 +700,12 @@ const App = () => {
                         <TouchableOpacity
                           style={styles.buttonStylesListUnder}
                           onPressIn={() => {
+                            if (
+                              plateB.length != 4
+                            ) {
+                              ToastAndroid.show('車牌號碼要4位數!!', ToastAndroid.SHORT);
+                              return;
+                            }
                             CountFunc('plateB', typeB, plateB)
                           }}
 
@@ -692,18 +715,7 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                       </View>
-                      <View style={{ alignItems: 'center' }}>
-
-                        <TouchableOpacity
-                          style={styles.buttonStylesListUnder}
-                          onPressIn={() => {
-                            setPlateB('')
-                          }}
-                        >
-                          <Text style={styles.listFontStyle}>
-                            消除
-                          </Text>
-                        </TouchableOpacity>
+                      <View style={{ alignItems: 'center' }}>            
                       </View>
                     </View>
                   </View>
@@ -885,11 +897,29 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 2,
   },
+  buttonStylesCancel: {
+
+    borderRadius: 10,
+    marginLeft: windowWidth / 100,
+    width: windowWidth / 5,
+    height: windowHeight / 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'pink',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
   buttonStylesListUnder: {
     borderRadius: 10,
     padding: windowHeight / 300,
-    width: windowWidth / 5,
-    height: windowHeight / 16,
+    width: windowWidth / 2,
+    height: windowHeight / 10,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'pink',
