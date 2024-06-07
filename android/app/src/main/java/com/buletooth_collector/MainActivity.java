@@ -1,4 +1,4 @@
-package com.buletooth_collector;
+package com.plate_recorder;
 
 import com.facebook.react.ReactActivity;
 

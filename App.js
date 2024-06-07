@@ -126,7 +126,7 @@ const App = () => {
         RNFS.readDir(RNFS.ExternalStorageDirectoryPath) // On Android, use "RNFS.DocumentDirectoryPath" (MainBundlePath is not defined)
           .then((result) => {
             //
-            let appFolder = 'UMTEC/TravelCounting2022'
+            let appFolder = 'UMTEC/TravelCounting2024'
             let path = RNFS.ExternalStorageDirectoryPath + '/' + appFolder;
             RNFS.mkdir(path).catch((error) => { console.log(error) })
           })
