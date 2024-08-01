@@ -141,42 +141,42 @@ const App = () => {
     }
   }
 
-  // getFinLocationPermission = async () => {
-  //   const abc = await PermissionsAndroid.request(
-  //     PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-  //     {
-  //       title: "Permission",
-  //       message: "swahiliPodcast needs to read storage "
-  //     }
-  //   );
-  //   console.log(abc)
-  // }
+  getFinLocationPermission = async () => {
+    const abc = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      {
+        title: "Permission",
+        message: "swahiliPodcast needs to read storage "
+      }
+    );
+    console.log(abc)
+  }
 
-  // useEffect(() => {
-  //   const subscription = AppState.addEventListener("change", nextAppState => {
-  //     if (
-  //       appState.current.match(/inactive|background/) &&
-  //       nextAppState === "active"
-  //     ) {
-  //       startDiscovery()
-  //     }
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", nextAppState => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === "active"
+      ) {
+        startDiscovery()
+      }
 
-  //     if (
-  //       appState.current.match(/inactive|active/) &&
-  //       nextAppState === "background"
-  //     ) {
-  //       cancelDiscoverys()
+      if (
+        appState.current.match(/inactive|active/) &&
+        nextAppState === "background"
+      ) {
+        cancelDiscoverys()
 
-  //     }
+      }
 
-  //     appState.current = nextAppState;
-  //     setAppStateVisible(appState.current);
-  //   });
+      appState.current = nextAppState;
+      setAppStateVisible(appState.current);
+    });
 
-  //   return () => {
-  //     subscription.remove();
-  //   };
-  // }, []);
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const backAction = () => {
@@ -235,6 +235,8 @@ const App = () => {
         const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-buleTooth.csv`
         const deviceList = []
 
+        console.log("devices", devices)
+
         devices.map((res) => {
           bleList = [
             res._nativeDevice.address,
@@ -252,6 +254,7 @@ const App = () => {
           setList(prev => [...prev, bleList])
         }
         );
+
 
         const rowString = deviceList.map(res =>
           `${res[0]},${res[1]},${res[2]},${res[3]},${res[4]},${res[5]},${res[6]},${res[7]},${res[8]},${res[9]}\n`).join('')
@@ -507,53 +510,53 @@ const App = () => {
               </Text> */}
             </View>
 
-            {/* <View style={{alignItems:'center',justifyContent:'center',paddingHorizontal:windowWidth/40}}>
-              <Text style={{fontSize:windowHeight/60,fontWeight:'bold',paddingVertical:windowHeight/100}}>
+            <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: windowWidth / 40 }}>
+              <Text style={{ fontSize: windowHeight / 60, fontWeight: 'bold', paddingVertical: windowHeight / 100 }}>
                 藍牙搜索器
               </Text>
               {
-                stopRef.current === true ? 
-                <View style={{paddingHorizontal:windowWidth/20,justifyContent:'center'}}>
-                  <TouchableOpacity 
-                    style={[styles.buttonStyles,{borderColor : '#000000'}]} 
-                    onPress={() => {startDiscovery()}}
+                stopRef.current === true ?
+                  <View style={{ paddingHorizontal: windowWidth / 20, justifyContent: 'center' }}>
+                    <TouchableOpacity
+                      style={[styles.buttonStyles, { borderColor: '#000000' }]}
+                      onPress={() => { startDiscovery() }}
                     >
-                    <Text style={[styles.buttonTextStyle,{color:'#000000'}]}>
-                      Scan
+                      <Text style={[styles.buttonTextStyle, { color: '#000000' }]}>
+                        Scan
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  :
+                  <TouchableOpacity
+                    style={[styles.buttonStyles, { borderColor: '#000000' }]}
+                    onPress={() => { cancelDiscoverys() }}
+                  >
+                    <Text style={[styles.buttonTextStyle, { color: '#000000' }]}>
+                      cancel
                     </Text>
                   </TouchableOpacity>
-                </View>
-              :
-                <TouchableOpacity 
-                  style={[styles.buttonStyles,{borderColor:'#000000'}]} 
-                  onPress={() => {cancelDiscoverys()}}
-                >
-                  <Text style={[styles.buttonTextStyle,{color:'#000000'}]}>
-                    cancel
-                  </Text>
-                </TouchableOpacity>
               }
-                <View style={styles.statusContiner}>
-                  {rednerStatus()}
-                </View>
-                <Text>
-                  己搜索設備長度: {list.length}
-                </Text>
+              <View style={styles.statusContiner}>
+                {rednerStatus()}
+              </View>
+              <Text>
+                己搜索設備長度: {list.length}
+              </Text>
             </View>
-            <View style={{paddingHorizontal:windowWidth/20,justifyContent:'center'}}>
+            <View style={{ paddingHorizontal: windowWidth / 20, justifyContent: 'center' }}>
               <Text>
                 藍牙重設
               </Text>
-              <TouchableOpacity 
-                style={[styles.buttonStyles]} 
-                onPress={() => {resetBlueToothList()}}
+              <TouchableOpacity
+                style={[styles.buttonStyles]}
+                onPress={() => { resetBlueToothList() }}
                 disabled={isScanning}
-                >
-                <Text style={[styles.buttonTextStyle,{color: isScanning? '#676767':'#000000'}]}>
+              >
+                <Text style={[styles.buttonTextStyle, { color: isScanning ? '#676767' : '#000000' }]}>
                   Reset
                 </Text>
               </TouchableOpacity>
-            </View> */}
+            </View>
           </View>
 
           <View style={{ borderBottomWidth: 1 }}></View>
@@ -888,85 +891,85 @@ const App = () => {
             <View style={{ borderBottomWidth: 1 }}></View>
 
             <View style={{ flexDirection: "row", flex: 0.3 }}>
-              <View style={{ flex: 0.5,borderRightWidth:0.5 }}>
-              {typeA && positionA ?
+              <View style={{ flex: 0.5, borderRightWidth: 0.5 }}>
+                {typeA && positionA ?
 
-                <View style={{ alignItems: "center" }}>
-                  <Text style={{ fontSize: windowHeight / 38 }}>
-                    {humanA - 1}
-                  </Text>
-                  <TouchableOpacity
-                    style={{
-                      marginTop: windowHeight / 70,
-                      justifyContent: 'center',
-                      borderRadius: 10,
-                      padding: windowHeight / 300,
-                      width: windowWidth / 2.5,
-                      height: windowHeight / 7,
-                      alignItems: 'center',
-                      backgroundColor: 'pink',
-                      shadowColor: "#000",
-                      shadowOffset: {
-                        width: 0,
-                        height: 2,
-                      },
-                      shadowOpacity: 0.25,
-                      shadowRadius: 3.84,
-                      elevation: 2,
-                    }}
-                    onPress={() => {
-                      setHumanA(humanA + 1);
-                      CountFunc('human', typeA, positionA)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      人
+                  <View style={{ alignItems: "center" }}>
+                    <Text style={{ fontSize: windowHeight / 38 }}>
+                      {humanA - 1}
                     </Text>
-                  </TouchableOpacity>
-                </View>
-                :
-                null
-              }
+                    <TouchableOpacity
+                      style={{
+                        marginTop: windowHeight / 70,
+                        justifyContent: 'center',
+                        borderRadius: 10,
+                        padding: windowHeight / 300,
+                        width: windowWidth / 2.5,
+                        height: windowHeight / 7,
+                        alignItems: 'center',
+                        backgroundColor: 'pink',
+                        shadowColor: "#000",
+                        shadowOffset: {
+                          width: 0,
+                          height: 2,
+                        },
+                        shadowOpacity: 0.25,
+                        shadowRadius: 3.84,
+                        elevation: 2,
+                      }}
+                      onPress={() => {
+                        setHumanA(humanA + 1);
+                        CountFunc('human', typeA, positionA)
+                      }}
+                    >
+                      <Text style={styles.listFontStyle}>
+                        人
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  :
+                  null
+                }
               </View>
-              <View style={{ flex: 0.5,borderLeftWidth:0.5 }}>
-              {typeB && positionB ?
+              <View style={{ flex: 0.5, borderLeftWidth: 0.5 }}>
+                {typeB && positionB ?
 
-                <View style={{ alignItems: "center" }}>
-                  <Text style={{ fontSize: windowHeight / 38 }}>
-                    {humanB - 1}
-                  </Text>
-                  <TouchableOpacity
-                    style={{
-                      marginTop: windowHeight / 70,
-                      justifyContent: 'center',
-                      borderRadius: 10,
-                      padding: windowHeight / 300,
-                      width: windowWidth / 2.5,
-                      height: windowHeight / 7,
-                      alignItems: 'center',
-                      backgroundColor: 'pink',
-                      shadowColor: "#000",
-                      shadowOffset: {
-                        width: 0,
-                        height: 2,
-                      },
-                      shadowOpacity: 0.25,
-                      shadowRadius: 3.84,
-                      elevation: 2,
-                    }}
-                    onPress={() => {
-                      setHumanB(humanB + 1);
-                      CountFunc('human', typeB, positionB)
-                    }}
-                  >
-                    <Text style={styles.listFontStyle}>
-                      人
+                  <View style={{ alignItems: "center" }}>
+                    <Text style={{ fontSize: windowHeight / 38 }}>
+                      {humanB - 1}
                     </Text>
-                  </TouchableOpacity>
-                </View>
-                :
-                null
-              }
+                    <TouchableOpacity
+                      style={{
+                        marginTop: windowHeight / 70,
+                        justifyContent: 'center',
+                        borderRadius: 10,
+                        padding: windowHeight / 300,
+                        width: windowWidth / 2.5,
+                        height: windowHeight / 7,
+                        alignItems: 'center',
+                        backgroundColor: 'pink',
+                        shadowColor: "#000",
+                        shadowOffset: {
+                          width: 0,
+                          height: 2,
+                        },
+                        shadowOpacity: 0.25,
+                        shadowRadius: 3.84,
+                        elevation: 2,
+                      }}
+                      onPress={() => {
+                        setHumanB(humanB + 1);
+                        CountFunc('human', typeB, positionB)
+                      }}
+                    >
+                      <Text style={styles.listFontStyle}>
+                        人
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  :
+                  null
+                }
               </View>
             </View>
 
