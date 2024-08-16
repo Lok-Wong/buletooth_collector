@@ -231,8 +231,8 @@ const App = () => {
       try {
         setIsScanning(true)
         let devices = await RNBluetoothClassic.startDiscovery();
-        const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/`
-        const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2022/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-buleTooth.csv`
+        const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2024/${userNum}/`
+        const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2024/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-buleTooth.csv`
         const deviceList = []
 
         console.log("devices", devices)
