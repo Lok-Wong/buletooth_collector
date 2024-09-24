@@ -28,6 +28,7 @@ import RNBluetoothClassic, {
   BluetoothDevice
 } from 'react-native-bluetooth-classic';
 import { t } from 'i18next';
+import { Picker } from '@react-native-picker/picker';
 
 
 const windowWidth = Dimensions.get('window').width;
@@ -329,7 +330,7 @@ const App = () => {
     }
   }
 
-  CountFunc = async (type, way, position) => {
+  CountFunc = async (type, way, position,col) => {
     {
       await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
@@ -343,9 +344,12 @@ const App = () => {
           buttonPositive: 'OK'
         }
       )
-      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2024/${userNum}/`
-      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting2024/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-counting.csv`
-      const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position}\n`
+      const month  = ((new Date().getMonth() + 1).toString().length === 1 ? `0${new Date().getMonth()+1}` : new Date().getMonth()+1)
+      const day = ((new Date().getDate()).toString().length === 1 ? `0${new Date().getDate()}` : new Date().getDate())
+      const year = (new Date().getFullYear()).toString()
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}`
+      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-counting.csv`
+      const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position},${col}\n`
       RNFS.appendFile(path, rowString, 'utf8')
         .catch((err) => {
           RNFS.mkdir(folderPath)
@@ -555,53 +559,8 @@ const App = () => {
             </View>
 
 
-            {/* <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: windowWidth / 40 }}>
-              <Text style={{ fontSize: windowHeight / 60, fontWeight: 'bold', paddingVertical: windowHeight / 100 }}>
-                藍牙搜索器
-              </Text>
-              {
-                stopRef.current === true ?
-                  <View style={{ paddingHorizontal: windowWidth / 20, justifyContent: 'center' }}>
-                    <TouchableOpacity
-                      style={[styles.buttonStyles, { borderColor: '#000000' }]}
-                      onPress={() => { startDiscovery() }}
-                    >
-                      <Text style={[styles.buttonTextStyle, { color: '#000000' }]}>
-                        Scan
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                  :
-                  <TouchableOpacity
-                    style={[styles.buttonStyles, { borderColor: '#000000' }]}
-                    onPress={() => { cancelDiscoverys() }}
-                  >
-                    <Text style={[styles.buttonTextStyle, { color: '#000000' }]}>
-                      cancel
-                    </Text>
-                  </TouchableOpacity>
-              }
-              <View style={styles.statusContiner}>
-                {rednerStatus()}
-              </View>
-              <Text>
-                己搜索設備長度: {list.length}
-              </Text>
-            </View>
-            <View style={{ paddingHorizontal: windowWidth / 20, justifyContent: 'center' }}>
-              <Text>
-                藍牙重設
-              </Text>
-              <TouchableOpacity
-                style={[styles.buttonStyles]}
-                onPress={() => { resetBlueToothList() }}
-                disabled={isScanning}
-              >
-                <Text style={[styles.buttonTextStyle, { color: isScanning ? '#676767' : '#000000' }]}>
-                  Reset
-                </Text>
-              </TouchableOpacity>
-            </View> */}
+
+
           </View>
 
           <View style={{ borderBottomWidth: 1 }}></View>
@@ -615,12 +574,21 @@ const App = () => {
                       <Text>
                         方向:
                       </Text>
-                      <TextInput
+                      <View style={{ flex: 0.4 }}>
+                        <Picker selectedValue={typeA} onValueChange={(value, i) => setTypeA(value)}>
+                          <Picker.Item label="前" value="front" />
+                          <Picker.Item label="左" value="left" />
+                          <Picker.Item label="右" value="right" />
+                          <Picker.Item label="迴轉" value="uturn" />
+                          <Picker.Item label="其他" value="other" />
+                        </Picker>
+                      </View>
+                      {/* <TextInput
                         style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 8, height: windowHeight / 24 }}
                         placeholder="方向"
                         onChangeText={prop => { setTypeA(prop) }}
                         value={typeA}
-                      />
+                      /> */}
                       <Text>
                         地點:
                       </Text>
@@ -644,7 +612,7 @@ const App = () => {
                         style={[styles.buttonStylesList]}
                         onPress={() => {
                           setOtherA(otherA + 1);
-                          CountFunc('other', typeA, positionA)
+                          CountFunc('other', typeA, positionA,"aCol")
                         }}
                       >
                         <Text style={styles.listFontStyle}>
@@ -666,7 +634,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical]}
                           onPress={() => {
                             setMiddleBusA(middleBusA + 1);
-                            CountFunc('middleBus', typeA, positionA)
+                            CountFunc('middleBus', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -678,7 +646,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setTourBusA(tourBusA + 1);
-                            CountFunc('tourBus', typeA, positionA)
+                            CountFunc('tourBus', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -690,7 +658,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setTruckA(truckA + 1);
-                            CountFunc('truck', typeA, positionA)
+                            CountFunc('truck', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -702,7 +670,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setCompactCarA(compactCarA + 1);
-                            CountFunc('compactCar', typeA, positionA)
+                            CountFunc('compactCar', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -716,7 +684,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical]}
                           onPress={() => {
                             setHugeBusA(hugeBusA + 1);
-                            CountFunc('hugeBus', typeA, positionA)
+                            CountFunc('hugeBus', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -728,7 +696,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setTaxtA(taxtA + 1);
-                            CountFunc('taxt', typeA, positionA)
+                            CountFunc('taxt', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -740,7 +708,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setHugeTruckA(hugeTruckA + 1);
-                            CountFunc('hugeTruck', typeA, positionA)
+                            CountFunc('hugeTruck', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -752,7 +720,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setMotoCycleA(motorCycleA + 1);
-                            CountFunc('motorCycle', typeA, positionA)
+                            CountFunc('motorCycle', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -785,12 +753,21 @@ const App = () => {
                       <Text>
                         方向:
                       </Text>
-                      <TextInput
+                      <View style={{ flex: 0.4 }}>
+                        <Picker selectedValue={typeB} onValueChange={(value, i) => setTypeB(value)}>
+                          <Picker.Item label="前" value="front" />
+                          <Picker.Item label="左" value="left" />
+                          <Picker.Item label="右" value="right" />
+                          <Picker.Item label="迴轉" value="uturn" />
+                          <Picker.Item label="其他" value="other" />
+                        </Picker>
+                      </View>
+                      {/* <TextInput
                         style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 8, height: windowHeight / 24 }}
                         placeholder="方向"
                         onChangeText={prop => { setTypeB(prop) }}
                         value={typeB}
-                      />
+                      /> */}
                       <Text>
                         地點:
                       </Text>
@@ -811,10 +788,10 @@ const App = () => {
                   {
                     typeB && positionB ?
                       <TouchableOpacity
-                        style={[styles.buttonStylesList]}
+                        style={[styles.buttonStylesList2]}
                         onPress={() => {
-                          setOtherA(otherB + 1);
-                          CountFunc('other', typeB, positionB)
+                          setOtherB(otherB + 1);
+                          CountFunc('other', typeB, positionB,"bCol")
                         }}
                       >
                         <Text style={styles.listFontStyle}>
@@ -833,10 +810,10 @@ const App = () => {
                     <View style={{ flex: 1, borderBottomWidth: 1 }}>
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={[styles.buttonStylesListVertical]}
+                          style={[styles.buttonStylesListVertical2]}
                           onPress={() => {
                             setMiddleBusB(middleBusB + 1);
-                            CountFunc('middleBus', typeB, positionB)
+                            CountFunc('middleBus', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -845,10 +822,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setTourBusB(tourBusB + 1);
-                            CountFunc('tourBus', typeB, positionB)
+                            CountFunc('tourBus', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -857,10 +834,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setTruckB(truckB + 1);
-                            CountFunc('truck', typeB, positionB)
+                            CountFunc('truck', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -869,10 +846,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setCompactCarB(compactCarB + 1);
-                            CountFunc('compactCar', typeB, positionB)
+                            CountFunc('compactCar', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -883,10 +860,10 @@ const App = () => {
 
                       <View style={[styles.listStyle]}>
                         <TouchableOpacity
-                          style={[styles.buttonStylesListVertical]}
+                          style={[styles.buttonStylesListVertical2]}
                           onPress={() => {
                             setHugeBusB(hugeBusB + 1);
-                            CountFunc('hugeBus', typeB, positionB)
+                            CountFunc('hugeBus', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -895,10 +872,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setTaxtB(taxtB + 1);
-                            CountFunc('taxt', typeB, positionB)
+                            CountFunc('taxt', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -907,10 +884,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setHugeTruckB(hugeTruckB + 1);
-                            CountFunc('hugeTruck', typeB, positionB)
+                            CountFunc('hugeTruck', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -919,10 +896,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setMotoCycleB(motorCycleB + 1);
-                            CountFunc('motorCycle', typeB, positionB)
+                            CountFunc('motorCycle', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -952,12 +929,15 @@ const App = () => {
                       <Text>
                         方向:
                       </Text>
-                      <TextInput
-                        style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 8, height: windowHeight / 24 }}
-                        placeholder="方向"
-                        onChangeText={prop => { setTypeC(prop) }}
-                        value={typeC}
-                      />
+                      <View style={{ flex: 0.4 }}>
+                        <Picker selectedValue={typeC} onValueChange={(value, i) => setTypeC(value)}>
+                          <Picker.Item label="前" value="front" />
+                          <Picker.Item label="左" value="left" />
+                          <Picker.Item label="右" value="right" />
+                          <Picker.Item label="迴轉" value="uturn" />
+                          <Picker.Item label="其他" value="other" />
+                        </Picker>
+                      </View>
                       <Text>
                         地點:
                       </Text>
@@ -978,10 +958,10 @@ const App = () => {
                   {
                     typeC && positionC ?
                       <TouchableOpacity
-                        style={[styles.buttonStylesList]}
+                        style={[styles.buttonStylesList3]}
                         onPress={() => {
                           setOtherC(otherC + 1);
-                          CountFunc('other', typeC, positionC)
+                          CountFunc('other', typeC, positionC,"CCol")
                         }}
                       >
                         <Text style={styles.listFontStyle}>
@@ -1000,10 +980,10 @@ const App = () => {
                     <View style={{ flex: 1, borderBottomWidth: 1 }}>
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={[styles.buttonStylesListVertical]}
+                          style={[styles.buttonStylesListVertical3]}
                           onPress={() => {
                             setMiddleBusC(middleBusC + 1);
-                            CountFunc('middleBus', typeC, positionC)
+                            CountFunc('middleBus', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1012,10 +992,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setTourBusC(tourBusC + 1);
-                            CountFunc('tourBus', typeC, positionC)
+                            CountFunc('tourBus', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1024,10 +1004,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setTruckC(truckC + 1);
-                            CountFunc('truck', typeC, positionC)
+                            CountFunc('truck', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1036,10 +1016,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setCompactCarC(compactCarC + 1);
-                            CountFunc('compactCar', typeC, positionC)
+                            CountFunc('compactCar', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1050,10 +1030,10 @@ const App = () => {
 
                       <View style={[styles.listStyle]}>
                         <TouchableOpacity
-                          style={[styles.buttonStylesListVertical]}
+                          style={[styles.buttonStylesListVertical3]}
                           onPress={() => {
                             setHugeBusC(hugeBusC + 1);
-                            CountFunc('hugeBus', typeC, positionC)
+                            CountFunc('hugeBus', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1062,10 +1042,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setTaxtC(taxtC + 1);
-                            CountFunc('taxt', typeC, positionC)
+                            CountFunc('taxt', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1074,10 +1054,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setHugeTruckC(hugeTruckC + 1);
-                            CountFunc('hugeTruck', typeC, positionC)
+                            CountFunc('hugeTruck', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1086,10 +1066,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesListVertical}
+                          style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setMotoCycleC(motorCycleC + 1);
-                            CountFunc('motorCycle', typeC, positionC)
+                            CountFunc('motorCycle', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1122,12 +1102,15 @@ const App = () => {
                       <Text>
                         方向:
                       </Text>
-                      <TextInput
-                        style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 8, height: windowHeight / 24 }}
-                        placeholder="方向"
-                        onChangeText={prop => { setTypeA(prop) }}
-                        value={typeA}
-                      />
+                      <View style={{ flex: 1 }}>
+                        <Picker selectedValue={typeA} onValueChange={(value, i) => setTypeA(value)}>
+                          <Picker.Item label="前" value="front" />
+                          <Picker.Item label="左" value="left" />
+                          <Picker.Item label="右" value="right" />
+                          <Picker.Item label="迴轉" value="uturn" />
+                          <Picker.Item label="其他" value="other" />
+                        </Picker>
+                      </View>
                       <Text>
                         地點:
                       </Text>
@@ -1146,12 +1129,15 @@ const App = () => {
                       <Text>
                         方向:
                       </Text>
-                      <TextInput
-                        style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 5.5, height: windowHeight / 24 }}
-                        placeholder="請先輸入方向"
-                        onChangeText={prop => setTypeB(prop)}
-                        value={typeB}
-                      />
+                      <View style={{ flex: 1 }}>
+                        <Picker selectedValue={typeB} onValueChange={(value, i) => setTypeB(value)}>
+                          <Picker.Item label="前" value="front" />
+                          <Picker.Item label="左" value="left" />
+                          <Picker.Item label="右" value="right" />
+                          <Picker.Item label="迴轉" value="uturn" />
+                          <Picker.Item label="其他" value="other" />
+                        </Picker>
+                      </View>
                       <Text>
                         地點:
                       </Text>
@@ -1181,7 +1167,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setTaxtA(taxtA + 1);
-                            CountFunc('taxt', typeA, positionA)
+                            CountFunc('taxt', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1192,7 +1178,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setOtherA(otherA + 1);
-                            CountFunc('other', typeA, positionA)
+                            CountFunc('other', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1206,7 +1192,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setTruckA(truckA + 1);
-                            CountFunc('truck', typeA, positionA)
+                            CountFunc('truck', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1217,7 +1203,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setHugeTruckA(hugeTruckA + 1);
-                            CountFunc('hugeTruck', typeA, positionA)
+                            CountFunc('hugeTruck', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1231,7 +1217,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setMiddleBusA(middleBusA + 1);
-                            CountFunc('middleBus', typeA, positionA)
+                            CountFunc('middleBus', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1243,7 +1229,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setHugeBusA(hugeBusA + 1);
-                            CountFunc('hugeBus', typeA, positionA)
+                            CountFunc('hugeBus', typeA, positionA,"aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1257,7 +1243,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder}
                             onPress={() => {
                               setCompactCarA(compactCarA + 1);
-                              CountFunc('CompactCar', typeA, positionA);
+                              CountFunc('CompactCar', typeA, positionA,"aCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1269,7 +1255,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder}
                             onPress={() => {
                               setMotoCycleA(motorCycleA + 1);
-                              CountFunc('MotorCycle/bicycle', typeA, positionA);
+                              CountFunc('MotorCycle/bicycle', typeA, positionA,"aCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
@@ -1297,10 +1283,10 @@ const App = () => {
                       </View>
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList2}
                           onPress={() => {
                             setTaxtB(taxtB + 1);
-                            CountFunc('taxt', typeB, positionB)
+                            CountFunc('taxt', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1308,10 +1294,10 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList2}
                           onPress={() => {
                             setOtherB(otherB + 1);
-                            CountFunc('other', typeB, positionB)
+                            CountFunc('other', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1322,10 +1308,10 @@ const App = () => {
 
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList2}
                           onPress={() => {
                             setTruckB(truckB + 1);
-                            CountFunc('truck', typeB, positionB)
+                            CountFunc('truck', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1333,10 +1319,10 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList2}
                           onPress={() => {
                             setHugeTruckB(hugeTruckB + 1);
-                            CountFunc('hugeTruck', typeB, positionB)
+                            CountFunc('hugeTruck', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1347,10 +1333,10 @@ const App = () => {
 
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList2}
                           onPress={() => {
                             setMiddleBusB(middleBusB + 1);
-                            CountFunc('middleBus', typeB, positionB)
+                            CountFunc('middleBus', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1359,10 +1345,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList2}
                           onPress={() => {
                             setHugeBusB(hugeBusB + 1);
-                            CountFunc('hugeBus', typeB, positionB)
+                            CountFunc('hugeBus', typeB, positionB,"bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1373,10 +1359,10 @@ const App = () => {
                       <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: windowHeight / 100 }}>
                         <View style={{ alignItems: 'center' }}>
                           <TouchableOpacity
-                            style={styles.buttonStylesListUnder}
+                            style={styles.buttonStylesListUnder2}
                             onPress={() => {
                               setCompactCarB(compactCarB + 1);
-                              CountFunc('CompactCar', typeB, positionB);
+                              CountFunc('CompactCar', typeB, positionB,"bCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1385,10 +1371,10 @@ const App = () => {
                         </View>
                         <View style={{ alignItems: 'center' }}>
                           <TouchableOpacity
-                            style={styles.buttonStylesListUnder}
+                            style={styles.buttonStylesListUnder2}
                             onPress={() => {
                               setMotoCycleB(motorCycleB + 1);
-                              CountFunc('MotorCycle/bicycle', typeB, positionB);
+                              CountFunc('MotorCycle/bicycle', typeB, positionB,"bCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
@@ -1416,12 +1402,15 @@ const App = () => {
                       <Text>
                         方向:
                       </Text>
-                      <TextInput
-                        style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 8, height: windowHeight / 24 }}
-                        placeholder="方向"
-                        onChangeText={prop => { setTypeC(prop) }}
-                        value={typeC}
-                      />
+                      <View style={{ flex: 1 }}>
+                        <Picker selectedValue={typeC} onValueChange={(value, i) => setTypeC(value)}>
+                          <Picker.Item label="前" value="front" />
+                          <Picker.Item label="左" value="left" />
+                          <Picker.Item label="右" value="right" />
+                          <Picker.Item label="迴轉" value="uturn" />
+                          <Picker.Item label="其他" value="other" />
+                        </Picker>
+                      </View>
                       <Text>
                         地點:
                       </Text>
@@ -1440,12 +1429,15 @@ const App = () => {
                       <Text>
                         方向:
                       </Text>
-                      <TextInput
-                        style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 5.5, height: windowHeight / 24 }}
-                        placeholder="請先輸入方向"
-                        onChangeText={prop => setTypeD(prop)}
-                        value={typeD}
-                      />
+                      <View style={{ flex: 1 }}>
+                        <Picker selectedValue={typeD} onValueChange={(value, i) => setTypeD(value)}>
+                          <Picker.Item label="前" value="front" />
+                          <Picker.Item label="左" value="left" />
+                          <Picker.Item label="右" value="right" />
+                          <Picker.Item label="迴轉" value="uturn" />
+                          <Picker.Item label="其他" value="other" />
+                        </Picker>
+                      </View>
                       <Text>
                         地點:
                       </Text>
@@ -1472,10 +1464,10 @@ const App = () => {
                       </View>
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList3}
                           onPress={() => {
                             setTaxtC(taxtC + 1);
-                            CountFunc('taxt', typeC, positionC)
+                            CountFunc('taxt', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1483,10 +1475,10 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList3}
                           onPress={() => {
                             setOtherC(otherC + 1);
-                            CountFunc('other', typeC, positionC)
+                            CountFunc('other', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1497,10 +1489,10 @@ const App = () => {
 
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList3}
                           onPress={() => {
                             setTruckC(truckC + 1);
-                            CountFunc('truck', typeC, positionC)
+                            CountFunc('truck', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1508,10 +1500,10 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList3}
                           onPress={() => {
                             setHugeTruckC(hugeTruckC + 1);
-                            CountFunc('hugeTruck', typeC, positionC)
+                            CountFunc('hugeTruck', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1522,10 +1514,10 @@ const App = () => {
 
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList3}
                           onPress={() => {
                             setMiddleBusC(middleBusC + 1);
-                            CountFunc('middleBus', typeC, positionC)
+                            CountFunc('middleBus', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1534,10 +1526,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList3}
                           onPress={() => {
                             setHugeBusC(hugeBusC + 1);
-                            CountFunc('hugeBus', typeC, positionC)
+                            CountFunc('hugeBus', typeC, positionC,"CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1548,10 +1540,10 @@ const App = () => {
                       <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: windowHeight / 100 }}>
                         <View style={{ alignItems: 'center' }}>
                           <TouchableOpacity
-                            style={styles.buttonStylesListUnder}
+                            style={styles.buttonStylesListUnder3}
                             onPress={() => {
                               setCompactCarC(compactCarC + 1);
-                              CountFunc('CompactCar', typeC, positionC);
+                              CountFunc('CompactCar', typeC, positionC,"CCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1560,10 +1552,10 @@ const App = () => {
                         </View>
                         <View style={{ alignItems: 'center' }}>
                           <TouchableOpacity
-                            style={styles.buttonStylesListUnder}
+                            style={styles.buttonStylesListUnder3}
                             onPress={() => {
                               setMotoCycleC(motorCycleC + 1);
-                              CountFunc('MotorCycle/bicycle', typeC, positionC);
+                              CountFunc('MotorCycle/bicycle', typeC, positionC,"CCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
@@ -1591,10 +1583,10 @@ const App = () => {
                       </View>
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList4}
                           onPress={() => {
                             setTaxtD(taxtD + 1);
-                            CountFunc('taxt', typeD, positionD)
+                            CountFunc('taxt', typeD, positionD,"DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1602,10 +1594,10 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList4}
                           onPress={() => {
                             setOtherD(otherD + 1);
-                            CountFunc('other', typeD, positionD)
+                            CountFunc('other', typeD, positionD,"DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1616,10 +1608,10 @@ const App = () => {
 
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList4}
                           onPress={() => {
                             setTruckD(truckD + 1);
-                            CountFunc('truck', typeD, positionD)
+                            CountFunc('truck', typeD, positionD,"DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1627,10 +1619,10 @@ const App = () => {
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList4}
                           onPress={() => {
                             setHugeTruckD(hugeTruckD + 1);
-                            CountFunc('hugeTruck', typeD, positionD)
+                            CountFunc('hugeTruck', typeD, positionD,"DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1641,10 +1633,10 @@ const App = () => {
 
                       <View style={styles.listStyle}>
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList4}
                           onPress={() => {
                             setMiddleBusD(middleBusD + 1);
-                            CountFunc('middleBus', typeD, positionD)
+                            CountFunc('middleBus', typeD, positionD,"DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1653,10 +1645,10 @@ const App = () => {
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.buttonStylesList}
+                          style={styles.buttonStylesList4}
                           onPress={() => {
                             setHugeBusD(hugeBusD + 1);
-                            CountFunc('hugeBus', typeD, positionD)
+                            CountFunc('hugeBus', typeD, positionD,"DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1667,10 +1659,10 @@ const App = () => {
                       <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: windowHeight / 100 }}>
                         <View style={{ alignItems: 'center' }}>
                           <TouchableOpacity
-                            style={styles.buttonStylesListUnder}
+                            style={styles.buttonStylesListUnder4}
                             onPress={() => {
                               setCompactCarD(compactCarD + 1);
-                              CountFunc('CompactCar', typeD, positionD);
+                              CountFunc('CompactCar', typeD, positionD,"DCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1679,10 +1671,10 @@ const App = () => {
                         </View>
                         <View style={{ alignItems: 'center' }}>
                           <TouchableOpacity
-                            style={styles.buttonStylesListUnder}
+                            style={styles.buttonStylesListUnder4}
                             onPress={() => {
                               setMotoCycleD(motorCycleD + 1);
-                              CountFunc('MotorCycle/bicycle', typeD, positionD);
+                              CountFunc('MotorCycle/bicycle', typeD, positionD,"DCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
@@ -1788,6 +1780,54 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 2,
   },
+  buttonStylesList2: {
+    justifyContent: 'center',
+    borderRadius: 10,
+    width: windowWidth / 5,
+    height: windowHeight / 20,
+    alignItems: 'center',
+    backgroundColor: '#dc8243',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+  buttonStylesList3: {
+    justifyContent: 'center',
+    borderRadius: 10,
+    width: windowWidth / 5,
+    height: windowHeight / 20,
+    alignItems: 'center',
+    backgroundColor: '#1d8eb6',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+  buttonStylesList4: {
+    justifyContent: 'center',
+    borderRadius: 10,
+    width: windowWidth / 5,
+    height: windowHeight / 20,
+    alignItems: 'center',
+    backgroundColor: '#18dca2',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
   buttonStylesListVertical: {
     justifyContent: 'center',
     borderRadius: 10,
@@ -1820,6 +1860,123 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 2,
   },
+  buttonStylesListUnder2: {
+    borderRadius: 10,
+    width: windowWidth / 4.5,
+    height: windowHeight / 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#dc8243',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+  buttonStylesListUnder3: {
+    borderRadius: 10,
+    width: windowWidth / 4.5,
+    height: windowHeight / 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#1d8eb6',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+  buttonStylesListUnder4: {
+    borderRadius: 10,
+    width: windowWidth / 4.5,
+    height: windowHeight / 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#18dca2',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+
+  buttonStylesList2: {
+    justifyContent: 'center',
+    borderRadius: 10,
+    width: windowWidth / 5,
+    height: windowHeight / 20,
+    alignItems: 'center',
+    backgroundColor: '#dc8243',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+
+  buttonStylesListVertical2: {
+    justifyContent: 'center',
+    borderRadius: 10,
+    width: windowWidth / 5,
+    height: windowHeight / 10,
+    alignItems: 'center',
+    backgroundColor: '#dc8243',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+
+  buttonStylesList3: {
+    justifyContent: 'center',
+    borderRadius: 10,
+    width: windowWidth / 5,
+    height: windowHeight / 20,
+    alignItems: 'center',
+    backgroundColor: '#1d8eb6',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+
+  buttonStylesListVertical3: {
+    justifyContent: 'center',
+    borderRadius: 10,
+    width: windowWidth / 5,
+    height: windowHeight / 10,
+    alignItems: 'center',
+    backgroundColor: '#1d8eb6',
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 2,
+  },
+
   buttonTextStyle: {
     padding: windowHeight / 100,
     fontSize: windowHeight / 60,
