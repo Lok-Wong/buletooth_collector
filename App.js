@@ -347,8 +347,8 @@ const App = () => {
       const month  = ((new Date().getMonth() + 1).toString().length === 1 ? `0${new Date().getMonth()+1}` : new Date().getMonth()+1)
       const day = ((new Date().getDate()).toString().length === 1 ? `0${new Date().getDate()}` : new Date().getDate())
       const year = (new Date().getFullYear()).toString()
-      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}`
-      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/TravelCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-counting.csv`
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/Documents/UMTEC/TravelCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}`
+      const path = RNFS.ExternalStorageDirectoryPath + `/Documents/UMTEC/TravelCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}-counting.csv`
       const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position},${col}\n`
       RNFS.appendFile(path, rowString, 'utf8')
         .catch((err) => {
