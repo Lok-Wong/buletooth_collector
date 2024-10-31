@@ -423,8 +423,8 @@ const App = () => {
             setHugeTruckD(1)
             setOtherD(1)
             setResverD(1)
-            setStartTimeD(moment(startTimeD, "HHmm").utc("+0800").add(5, "minutes").format("HHmm"))
-            setEndTimeD(moment(endTimeD, "HHmm").utc("+0800").add(5, "minutes").format("HHmm"))
+            setStartTimeD(moment(startTimeD, "HHmmss").utc("+0800").add(5, "minutes").format("HHmmss"))
+            setEndTimeD(moment(endTimeD, "HHmmss").utc("+0800").add(5, "minutes").format("HHmmss"))
           }
         }
       ]
@@ -602,8 +602,8 @@ const App = () => {
   }
 
   const getEndTime = (startFromTime) => {
-    const startFromTimes = moment(startFromTime, "HHmm").utcOffset("+0800").format("HH:mm")
-    const endFromTime = moment(startFromTimes, "HHmm").add(5, 'minutes').format("HHmm")
+    const startFromTimes = moment(startFromTime, "HHmmss").utcOffset("+0800").format("HHmmss")
+    const endFromTime = moment(startFromTimes, "HHmmss").utcOffset("+0800").add(4, 'minutes').add(59,"seconds").format("HHmmss")
     return endFromTime === "Invalid date" ? "error" : endFromTime;
   }
 
@@ -690,7 +690,10 @@ const App = () => {
                           <Picker.Item label="左" value="left" />
                           <Picker.Item label="右" value="right" />
                           <Picker.Item label="迴轉" value="uturn" />
-                          <Picker.Item label="其他" value="other" />
+                          <Picker.Item label="修正1" value="revise1" />
+                          <Picker.Item label="修正2" value="revise2" />
+                          <Picker.Item label="修正3" value="revise3" />
+                          <Picker.Item label="修正4" value="revise4" />
                         </Picker>
                       </View>
                       {/* <TextInput
@@ -870,6 +873,10 @@ const App = () => {
                           <Picker.Item label="右" value="right" />
                           <Picker.Item label="迴轉" value="uturn" />
                           <Picker.Item label="其他" value="other" />
+                          <Picker.Item label="修正1" value="revise1" />
+                          <Picker.Item label="修正2" value="revise2" />
+                          <Picker.Item label="修正3" value="revise3" />
+                          <Picker.Item label="修正4" value="revise4" />
                         </Picker>
                       </View>
                       {/* <TextInput
@@ -1047,6 +1054,10 @@ const App = () => {
                           <Picker.Item label="右" value="right" />
                           <Picker.Item label="迴轉" value="uturn" />
                           <Picker.Item label="其他" value="other" />
+                          <Picker.Item label="修正1" value="revise1" />
+                          <Picker.Item label="修正2" value="revise2" />
+                          <Picker.Item label="修正3" value="revise3" />
+                          <Picker.Item label="修正4" value="revise4" />
                         </Picker>
                       </View>
                       <Text>
@@ -1335,7 +1346,7 @@ const App = () => {
                     <View style={{ width: windowWidth / 7 }}>
                       <TextInput
                         value={startTimeD}
-                        maxLength={4}
+                        maxLength={6}
                         keyboardType='numeric'
                         style={{ fontSize: windowHeight / 50, height: windowHeight / 30 }}
                         onChangeText={prop => { setStartTimeD(prop), setEndTimeD(getEndTime(prop)) }}
@@ -1346,7 +1357,7 @@ const App = () => {
                     <View style={{ width: windowWidth / 7 }}>
                       <TextInput
                         keyboardType='numeric'
-                        maxLength={4}
+                        maxLength={6}
                         value={endTimeD}
                         style={{ fontSize: windowHeight / 50, height: windowHeight / 30 }}
                         onChangeText={prop => { setEndTimeD(prop) }}
@@ -1355,7 +1366,7 @@ const App = () => {
                     </View>
                     <View>
                       {
-                        endTimeD && startTimeD && startTimeD.length === 4 ?
+                        endTimeD && startTimeD && startTimeD.length === 6 ?
                           <Button onPress={() => (
                             resetNextCount()
                           )}>
@@ -1384,6 +1395,10 @@ const App = () => {
                           <Picker.Item label="右" value="right" />
                           <Picker.Item label="迴轉" value="uturn" />
                           <Picker.Item label="其他" value="other" />
+                          <Picker.Item label="修正1" value="revise1" />
+                          <Picker.Item label="修正2" value="revise2" />
+                          <Picker.Item label="修正3" value="revise3" />
+                          <Picker.Item label="修正4" value="revise4" />
                         </Picker>
                       </View>
                       <Text>
@@ -1411,6 +1426,10 @@ const App = () => {
                           <Picker.Item label="右" value="right" />
                           <Picker.Item label="迴轉" value="uturn" />
                           <Picker.Item label="其他" value="other" />
+                          <Picker.Item label="修正1" value="revise1" />
+                          <Picker.Item label="修正2" value="revise2" />
+                          <Picker.Item label="修正3" value="revise3" />
+                          <Picker.Item label="修正4" value="revise4" />
                         </Picker>
                       </View>
                       <Text>
@@ -1811,7 +1830,7 @@ const App = () => {
             }}>
               <View style={{ marginTop: windowHeight / 3 }}>
                 <Text>
-                  Version : 1.3
+                  Version : 1.4(videoCount) (2024/10/31)
                 </Text>
               </View>
             </TouchableOpacity>
