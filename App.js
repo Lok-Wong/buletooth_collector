@@ -340,7 +340,7 @@ const App = () => {
 
   CountFunc = async (type, way, position, col, date, startTimes, endTimes) => {
     {
-      await PermissionsAndroid.request(
+        permissions = await  PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         {
           title: 'Access file writting',
@@ -351,9 +351,9 @@ const App = () => {
           buttonPositive: 'OK'
         }
       )
-
-      const permission = PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE)
-      if (permission != true) {
+      // const permission = PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE)
+      console.log(permissions)
+      if (permissions != "granted") {
         setHumanA(1)
         setCompactCarA(1)
         setMotoCycleA(1)
