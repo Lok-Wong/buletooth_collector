@@ -15,6 +15,7 @@ import {
   BackHandler,
   AppState,
   KeyboardAvoidingView,
+  Linking
 } from 'react-native';
 
 import { TextInput } from 'react-native-paper';
@@ -330,7 +331,7 @@ const App = () => {
     }
   }
 
-  CountFunc = async (type, way, position,col) => {
+  CountFunc = async (type, way, position, col) => {
     {
       await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
@@ -339,12 +340,66 @@ const App = () => {
           message:
             'In order to write file, you must enable/allow ' +
             'write file access.',
-          buttonNeutral: 'Ask Me Later"',
+          // buttonNeutral: 'Ask Me Later"',
           buttonNegative: 'Cancel',
           buttonPositive: 'OK'
         }
       )
-      const month  = ((new Date().getMonth() + 1).toString().length === 1 ? `0${new Date().getMonth()+1}` : new Date().getMonth()+1)
+
+      const permission = PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE)
+      if (permission != true) {
+        setHumanA(1)
+        setCompactCarA(1)
+        setMotoCycleA(1)
+        setTaxtA(1)
+        setMiddleBusA(1)
+        setHugeBusA(1)
+        setTourBusA(1)
+        setTruckA(1)
+        setHugeTruckA(1)
+        setOtherA(1)
+        setResverA(1)
+        setHumanB(1)
+        setCompactCarB(1)
+        setMotoCycleB(1)
+        setTaxtB(1)
+        setMiddleBusB(1)
+        setHugeBusB(1)
+        setTourBusB(1)
+        setTruckB(1)
+        setHugeTruckB(1)
+        setOtherB(1)
+        setResverB(1)
+        setCompactCarC(1)
+        setMotoCycleC(1)
+        setTaxtC(1)
+        setMiddleBusC(1)
+        setHugeBusC(1)
+        setTourBusC(1)
+        setTruckC(1)
+        setHugeTruckC(1)
+        setOtherC(1)
+        setResverC(1)
+        setCompactCarD(1)
+        setMotoCycleD(1)
+        setTaxtD(1)
+        setMiddleBusD(1)
+        setHugeBusD(1)
+        setTourBusD(1)
+        setTruckD(1)
+        setHugeTruckD(1)
+        setOtherD(1)
+        setResverD(1)
+        Alert.alert('需要權限', '請允許儲存權限，請聯絡你的督導。', [
+          {
+            text: '知道',
+            onPress: () => console.log('Cancel Pressed'),
+            style: 'cancel',
+          },
+        ]);
+        return;
+      }
+      const month = ((new Date().getMonth() + 1).toString().length === 1 ? `0${new Date().getMonth() + 1}` : new Date().getMonth() + 1)
       const day = ((new Date().getDate()).toString().length === 1 ? `0${new Date().getDate()}` : new Date().getDate())
       const year = (new Date().getFullYear()).toString()
       const folderPath = RNFS.ExternalStorageDirectoryPath + `/Documents/UMTEC/TravelCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}`
@@ -355,7 +410,49 @@ const App = () => {
           RNFS.mkdir(folderPath)
           RNFS.writeFile(path, rowString, 'utf8')
             .catch((err) => {
-              console.warn('error: ' + err + '' + 'please restart tha app')
+              ToastAndroid.show('Error happen, Please contact admin.', ToastAndroid.LONG)
+              setHumanA(1)
+              setCompactCarA(1)
+              setMotoCycleA(1)
+              setTaxtA(1)
+              setMiddleBusA(1)
+              setHugeBusA(1)
+              setTourBusA(1)
+              setTruckA(1)
+              setHugeTruckA(1)
+              setOtherA(1)
+              setResverA(1)
+              setHumanB(1)
+              setCompactCarB(1)
+              setMotoCycleB(1)
+              setTaxtB(1)
+              setMiddleBusB(1)
+              setHugeBusB(1)
+              setTourBusB(1)
+              setTruckB(1)
+              setHugeTruckB(1)
+              setOtherB(1)
+              setResverB(1)
+              setCompactCarC(1)
+              setMotoCycleC(1)
+              setTaxtC(1)
+              setMiddleBusC(1)
+              setHugeBusC(1)
+              setTourBusC(1)
+              setTruckC(1)
+              setHugeTruckC(1)
+              setOtherC(1)
+              setResverC(1)
+              setCompactCarD(1)
+              setMotoCycleD(1)
+              setTaxtD(1)
+              setMiddleBusD(1)
+              setHugeBusD(1)
+              setTourBusD(1)
+              setTruckD(1)
+              setHugeTruckD(1)
+              setOtherD(1)
+              setResverD(1)
             })
         })
     }
@@ -612,7 +709,7 @@ const App = () => {
                         style={[styles.buttonStylesList]}
                         onPress={() => {
                           setOtherA(otherA + 1);
-                          CountFunc('other', typeA, positionA,"aCol")
+                          CountFunc('other', typeA, positionA, "aCol")
                         }}
                       >
                         <Text style={styles.listFontStyle}>
@@ -634,7 +731,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical]}
                           onPress={() => {
                             setMiddleBusA(middleBusA + 1);
-                            CountFunc('middleBus', typeA, positionA,"aCol")
+                            CountFunc('middleBus', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -646,7 +743,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setTourBusA(tourBusA + 1);
-                            CountFunc('tourBus', typeA, positionA,"aCol")
+                            CountFunc('tourBus', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -658,7 +755,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setTruckA(truckA + 1);
-                            CountFunc('truck', typeA, positionA,"aCol")
+                            CountFunc('truck', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -670,7 +767,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setCompactCarA(compactCarA + 1);
-                            CountFunc('compactCar', typeA, positionA,"aCol")
+                            CountFunc('compactCar', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -684,7 +781,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical]}
                           onPress={() => {
                             setHugeBusA(hugeBusA + 1);
-                            CountFunc('hugeBus', typeA, positionA,"aCol")
+                            CountFunc('hugeBus', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -696,7 +793,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setTaxtA(taxtA + 1);
-                            CountFunc('taxt', typeA, positionA,"aCol")
+                            CountFunc('taxt', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -708,7 +805,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setHugeTruckA(hugeTruckA + 1);
-                            CountFunc('hugeTruck', typeA, positionA,"aCol")
+                            CountFunc('hugeTruck', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -720,7 +817,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical}
                           onPress={() => {
                             setMotoCycleA(motorCycleA + 1);
-                            CountFunc('motorCycle', typeA, positionA,"aCol")
+                            CountFunc('motorCycle', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -791,7 +888,7 @@ const App = () => {
                         style={[styles.buttonStylesList2]}
                         onPress={() => {
                           setOtherB(otherB + 1);
-                          CountFunc('other', typeB, positionB,"bCol")
+                          CountFunc('other', typeB, positionB, "bCol")
                         }}
                       >
                         <Text style={styles.listFontStyle}>
@@ -813,7 +910,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical2]}
                           onPress={() => {
                             setMiddleBusB(middleBusB + 1);
-                            CountFunc('middleBus', typeB, positionB,"bCol")
+                            CountFunc('middleBus', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -825,7 +922,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setTourBusB(tourBusB + 1);
-                            CountFunc('tourBus', typeB, positionB,"bCol")
+                            CountFunc('tourBus', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -837,7 +934,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setTruckB(truckB + 1);
-                            CountFunc('truck', typeB, positionB,"bCol")
+                            CountFunc('truck', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -849,7 +946,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setCompactCarB(compactCarB + 1);
-                            CountFunc('compactCar', typeB, positionB,"bCol")
+                            CountFunc('compactCar', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -863,7 +960,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical2]}
                           onPress={() => {
                             setHugeBusB(hugeBusB + 1);
-                            CountFunc('hugeBus', typeB, positionB,"bCol")
+                            CountFunc('hugeBus', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -875,7 +972,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setTaxtB(taxtB + 1);
-                            CountFunc('taxt', typeB, positionB,"bCol")
+                            CountFunc('taxt', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -887,7 +984,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setHugeTruckB(hugeTruckB + 1);
-                            CountFunc('hugeTruck', typeB, positionB,"bCol")
+                            CountFunc('hugeTruck', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -899,7 +996,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical2}
                           onPress={() => {
                             setMotoCycleB(motorCycleB + 1);
-                            CountFunc('motorCycle', typeB, positionB,"bCol")
+                            CountFunc('motorCycle', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -961,7 +1058,7 @@ const App = () => {
                         style={[styles.buttonStylesList3]}
                         onPress={() => {
                           setOtherC(otherC + 1);
-                          CountFunc('other', typeC, positionC,"CCol")
+                          CountFunc('other', typeC, positionC, "CCol")
                         }}
                       >
                         <Text style={styles.listFontStyle}>
@@ -983,7 +1080,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical3]}
                           onPress={() => {
                             setMiddleBusC(middleBusC + 1);
-                            CountFunc('middleBus', typeC, positionC,"CCol")
+                            CountFunc('middleBus', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -995,7 +1092,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setTourBusC(tourBusC + 1);
-                            CountFunc('tourBus', typeC, positionC,"CCol")
+                            CountFunc('tourBus', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1007,7 +1104,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setTruckC(truckC + 1);
-                            CountFunc('truck', typeC, positionC,"CCol")
+                            CountFunc('truck', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1019,7 +1116,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setCompactCarC(compactCarC + 1);
-                            CountFunc('compactCar', typeC, positionC,"CCol")
+                            CountFunc('compactCar', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1033,7 +1130,7 @@ const App = () => {
                           style={[styles.buttonStylesListVertical3]}
                           onPress={() => {
                             setHugeBusC(hugeBusC + 1);
-                            CountFunc('hugeBus', typeC, positionC,"CCol")
+                            CountFunc('hugeBus', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1045,7 +1142,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setTaxtC(taxtC + 1);
-                            CountFunc('taxt', typeC, positionC,"CCol")
+                            CountFunc('taxt', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1057,7 +1154,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setHugeTruckC(hugeTruckC + 1);
-                            CountFunc('hugeTruck', typeC, positionC,"CCol")
+                            CountFunc('hugeTruck', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1069,7 +1166,7 @@ const App = () => {
                           style={styles.buttonStylesListVertical3}
                           onPress={() => {
                             setMotoCycleC(motorCycleC + 1);
-                            CountFunc('motorCycle', typeC, positionC,"CCol")
+                            CountFunc('motorCycle', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1167,7 +1264,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setTaxtA(taxtA + 1);
-                            CountFunc('taxt', typeA, positionA,"aCol")
+                            CountFunc('taxt', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1178,7 +1275,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setOtherA(otherA + 1);
-                            CountFunc('other', typeA, positionA,"aCol")
+                            CountFunc('other', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1192,7 +1289,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setTruckA(truckA + 1);
-                            CountFunc('truck', typeA, positionA,"aCol")
+                            CountFunc('truck', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1203,7 +1300,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setHugeTruckA(hugeTruckA + 1);
-                            CountFunc('hugeTruck', typeA, positionA,"aCol")
+                            CountFunc('hugeTruck', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1217,7 +1314,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setMiddleBusA(middleBusA + 1);
-                            CountFunc('middleBus', typeA, positionA,"aCol")
+                            CountFunc('middleBus', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1229,7 +1326,7 @@ const App = () => {
                           style={styles.buttonStylesList}
                           onPress={() => {
                             setHugeBusA(hugeBusA + 1);
-                            CountFunc('hugeBus', typeA, positionA,"aCol")
+                            CountFunc('hugeBus', typeA, positionA, "aCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1243,7 +1340,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder}
                             onPress={() => {
                               setCompactCarA(compactCarA + 1);
-                              CountFunc('CompactCar', typeA, positionA,"aCol");
+                              CountFunc('CompactCar', typeA, positionA, "aCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1255,7 +1352,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder}
                             onPress={() => {
                               setMotoCycleA(motorCycleA + 1);
-                              CountFunc('MotorCycle/bicycle', typeA, positionA,"aCol");
+                              CountFunc('MotorCycle/bicycle', typeA, positionA, "aCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
@@ -1286,7 +1383,7 @@ const App = () => {
                           style={styles.buttonStylesList2}
                           onPress={() => {
                             setTaxtB(taxtB + 1);
-                            CountFunc('taxt', typeB, positionB,"bCol")
+                            CountFunc('taxt', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1297,7 +1394,7 @@ const App = () => {
                           style={styles.buttonStylesList2}
                           onPress={() => {
                             setOtherB(otherB + 1);
-                            CountFunc('other', typeB, positionB,"bCol")
+                            CountFunc('other', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1311,7 +1408,7 @@ const App = () => {
                           style={styles.buttonStylesList2}
                           onPress={() => {
                             setTruckB(truckB + 1);
-                            CountFunc('truck', typeB, positionB,"bCol")
+                            CountFunc('truck', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1322,7 +1419,7 @@ const App = () => {
                           style={styles.buttonStylesList2}
                           onPress={() => {
                             setHugeTruckB(hugeTruckB + 1);
-                            CountFunc('hugeTruck', typeB, positionB,"bCol")
+                            CountFunc('hugeTruck', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1336,7 +1433,7 @@ const App = () => {
                           style={styles.buttonStylesList2}
                           onPress={() => {
                             setMiddleBusB(middleBusB + 1);
-                            CountFunc('middleBus', typeB, positionB,"bCol")
+                            CountFunc('middleBus', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1348,7 +1445,7 @@ const App = () => {
                           style={styles.buttonStylesList2}
                           onPress={() => {
                             setHugeBusB(hugeBusB + 1);
-                            CountFunc('hugeBus', typeB, positionB,"bCol")
+                            CountFunc('hugeBus', typeB, positionB, "bCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1362,7 +1459,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder2}
                             onPress={() => {
                               setCompactCarB(compactCarB + 1);
-                              CountFunc('CompactCar', typeB, positionB,"bCol");
+                              CountFunc('CompactCar', typeB, positionB, "bCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1374,7 +1471,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder2}
                             onPress={() => {
                               setMotoCycleB(motorCycleB + 1);
-                              CountFunc('MotorCycle/bicycle', typeB, positionB,"bCol");
+                              CountFunc('MotorCycle/bicycle', typeB, positionB, "bCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
@@ -1467,7 +1564,7 @@ const App = () => {
                           style={styles.buttonStylesList3}
                           onPress={() => {
                             setTaxtC(taxtC + 1);
-                            CountFunc('taxt', typeC, positionC,"CCol")
+                            CountFunc('taxt', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1478,7 +1575,7 @@ const App = () => {
                           style={styles.buttonStylesList3}
                           onPress={() => {
                             setOtherC(otherC + 1);
-                            CountFunc('other', typeC, positionC,"CCol")
+                            CountFunc('other', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1492,7 +1589,7 @@ const App = () => {
                           style={styles.buttonStylesList3}
                           onPress={() => {
                             setTruckC(truckC + 1);
-                            CountFunc('truck', typeC, positionC,"CCol")
+                            CountFunc('truck', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1503,7 +1600,7 @@ const App = () => {
                           style={styles.buttonStylesList3}
                           onPress={() => {
                             setHugeTruckC(hugeTruckC + 1);
-                            CountFunc('hugeTruck', typeC, positionC,"CCol")
+                            CountFunc('hugeTruck', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1517,7 +1614,7 @@ const App = () => {
                           style={styles.buttonStylesList3}
                           onPress={() => {
                             setMiddleBusC(middleBusC + 1);
-                            CountFunc('middleBus', typeC, positionC,"CCol")
+                            CountFunc('middleBus', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1529,7 +1626,7 @@ const App = () => {
                           style={styles.buttonStylesList3}
                           onPress={() => {
                             setHugeBusC(hugeBusC + 1);
-                            CountFunc('hugeBus', typeC, positionC,"CCol")
+                            CountFunc('hugeBus', typeC, positionC, "CCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1543,7 +1640,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder3}
                             onPress={() => {
                               setCompactCarC(compactCarC + 1);
-                              CountFunc('CompactCar', typeC, positionC,"CCol");
+                              CountFunc('CompactCar', typeC, positionC, "CCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1555,7 +1652,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder3}
                             onPress={() => {
                               setMotoCycleC(motorCycleC + 1);
-                              CountFunc('MotorCycle/bicycle', typeC, positionC,"CCol");
+                              CountFunc('MotorCycle/bicycle', typeC, positionC, "CCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
@@ -1586,7 +1683,7 @@ const App = () => {
                           style={styles.buttonStylesList4}
                           onPress={() => {
                             setTaxtD(taxtD + 1);
-                            CountFunc('taxt', typeD, positionD,"DCol")
+                            CountFunc('taxt', typeD, positionD, "DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1597,7 +1694,7 @@ const App = () => {
                           style={styles.buttonStylesList4}
                           onPress={() => {
                             setOtherD(otherD + 1);
-                            CountFunc('other', typeD, positionD,"DCol")
+                            CountFunc('other', typeD, positionD, "DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1611,7 +1708,7 @@ const App = () => {
                           style={styles.buttonStylesList4}
                           onPress={() => {
                             setTruckD(truckD + 1);
-                            CountFunc('truck', typeD, positionD,"DCol")
+                            CountFunc('truck', typeD, positionD, "DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1622,7 +1719,7 @@ const App = () => {
                           style={styles.buttonStylesList4}
                           onPress={() => {
                             setHugeTruckD(hugeTruckD + 1);
-                            CountFunc('hugeTruck', typeD, positionD,"DCol")
+                            CountFunc('hugeTruck', typeD, positionD, "DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1636,7 +1733,7 @@ const App = () => {
                           style={styles.buttonStylesList4}
                           onPress={() => {
                             setMiddleBusD(middleBusD + 1);
-                            CountFunc('middleBus', typeD, positionD,"DCol")
+                            CountFunc('middleBus', typeD, positionD, "DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1648,7 +1745,7 @@ const App = () => {
                           style={styles.buttonStylesList4}
                           onPress={() => {
                             setHugeBusD(hugeBusD + 1);
-                            CountFunc('hugeBus', typeD, positionD,"DCol")
+                            CountFunc('hugeBus', typeD, positionD, "DCol")
                           }}
                         >
                           <Text style={styles.listFontStyle}>
@@ -1662,7 +1759,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder4}
                             onPress={() => {
                               setCompactCarD(compactCarD + 1);
-                              CountFunc('CompactCar', typeD, positionD,"DCol");
+                              CountFunc('CompactCar', typeD, positionD, "DCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               私家車
@@ -1674,7 +1771,7 @@ const App = () => {
                             style={styles.buttonStylesListUnder4}
                             onPress={() => {
                               setMotoCycleD(motorCycleD + 1);
-                              CountFunc('MotorCycle/bicycle', typeD, positionD,"DCol");
+                              CountFunc('MotorCycle/bicycle', typeD, positionD, "DCol");
                             }}>
                             <Text style={styles.listFontStyle}>
                               電單車
