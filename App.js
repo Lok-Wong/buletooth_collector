@@ -1833,7 +1833,7 @@ const App = () => {
             }}>
               <View style={{ marginTop: windowHeight / 3 }}>
                 <Text>
-                  Version : 1.3
+                  Version : 1.4 (平三線)
                 </Text>
               </View>
             </TouchableOpacity>
