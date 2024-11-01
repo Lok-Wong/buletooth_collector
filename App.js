@@ -347,11 +347,65 @@ const App = () => {
           message:
             'In order to write file, you must enable/allow ' +
             'write file access.',
-          buttonNeutral: 'Ask Me Later"',
           buttonNegative: 'Cancel',
           buttonPositive: 'OK'
         }
       )
+
+      const permission = PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE)
+      if (permission != true) {
+        setHumanA(1)
+        setCompactCarA(1)
+        setMotoCycleA(1)
+        setTaxtA(1)
+        setMiddleBusA(1)
+        setHugeBusA(1)
+        setTourBusA(1)
+        setTruckA(1)
+        setHugeTruckA(1)
+        setOtherA(1)
+        setResverA(1)
+        setHumanB(1)
+        setCompactCarB(1)
+        setMotoCycleB(1)
+        setTaxtB(1)
+        setMiddleBusB(1)
+        setHugeBusB(1)
+        setTourBusB(1)
+        setTruckB(1)
+        setHugeTruckB(1)
+        setOtherB(1)
+        setResverB(1)
+        setCompactCarC(1)
+        setMotoCycleC(1)
+        setTaxtC(1)
+        setMiddleBusC(1)
+        setHugeBusC(1)
+        setTourBusC(1)
+        setTruckC(1)
+        setHugeTruckC(1)
+        setOtherC(1)
+        setResverC(1)
+        setCompactCarD(1)
+        setMotoCycleD(1)
+        setTaxtD(1)
+        setMiddleBusD(1)
+        setHugeBusD(1)
+        setTourBusD(1)
+        setTruckD(1)
+        setHugeTruckD(1)
+        setOtherD(1)
+        setResverD(1)
+        Alert.alert('需要權限', '請允許儲存權限，請聯絡你的督導。', [
+          {
+            text: '知道',
+            onPress: () => console.log('Cancel Pressed'),
+            style: 'cancel',
+          },
+        ]);
+        return;
+      }
+
       const month = ((new Date().getMonth() + 1).toString().length === 1 ? `0${new Date().getMonth() + 1}` : new Date().getMonth() + 1)
       const day = ((new Date().getDate()).toString().length === 1 ? `0${new Date().getDate()}` : new Date().getDate())
       const year = (new Date().getFullYear()).toString()
@@ -364,6 +418,48 @@ const App = () => {
           RNFS.writeFile(path, rowString, 'utf8')
             .catch((err) => {
               console.warn('error: ' + err + '' + 'please restart tha app')
+              setHumanA(1)
+              setCompactCarA(1)
+              setMotoCycleA(1)
+              setTaxtA(1)
+              setMiddleBusA(1)
+              setHugeBusA(1)
+              setTourBusA(1)
+              setTruckA(1)
+              setHugeTruckA(1)
+              setOtherA(1)
+              setResverA(1)
+              setHumanB(1)
+              setCompactCarB(1)
+              setMotoCycleB(1)
+              setTaxtB(1)
+              setMiddleBusB(1)
+              setHugeBusB(1)
+              setTourBusB(1)
+              setTruckB(1)
+              setHugeTruckB(1)
+              setOtherB(1)
+              setResverB(1)
+              setCompactCarC(1)
+              setMotoCycleC(1)
+              setTaxtC(1)
+              setMiddleBusC(1)
+              setHugeBusC(1)
+              setTourBusC(1)
+              setTruckC(1)
+              setHugeTruckC(1)
+              setOtherC(1)
+              setResverC(1)
+              setCompactCarD(1)
+              setMotoCycleD(1)
+              setTaxtD(1)
+              setMiddleBusD(1)
+              setHugeBusD(1)
+              setTourBusD(1)
+              setTruckD(1)
+              setHugeTruckD(1)
+              setOtherD(1)
+              setResverD(1)
             })
         })
     }
@@ -1830,7 +1926,7 @@ const App = () => {
             }}>
               <View style={{ marginTop: windowHeight / 3 }}>
                 <Text>
-                  Version : 1.4(videoCount) (2024/10/31)
+                  Version : 1.5(videoCount) (2024/10/31)
                 </Text>
               </View>
             </TouchableOpacity>
