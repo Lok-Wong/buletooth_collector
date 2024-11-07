@@ -340,7 +340,7 @@ const App = () => {
 
   CountFunc = async (type, way, position, col, date, startTimes, endTimes) => {
     {
-        permissions = await  PermissionsAndroid.request(
+      permissions = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         {
           title: 'Access file writting',
@@ -697,9 +697,13 @@ const App = () => {
     return hugeTruckA + hugeTruckB + hugeTruckC + hugeTruckD - 4
   }
 
+  const getTotalTourBus = () => {
+    return tourBusA + tourBusB + tourBusC + tourBusD - 4
+  }
+
   const getEndTime = (startFromTime) => {
     const startFromTimes = moment(startFromTime, "HHmmss").utcOffset("+0800").format("HHmmss")
-    const endFromTime = moment(startFromTimes, "HHmmss").utcOffset("+0800").add(4, 'minutes').add(59,"seconds").format("HHmmss")
+    const endFromTime = moment(startFromTimes, "HHmmss").utcOffset("+0800").add(4, 'minutes').add(59, "seconds").format("HHmmss")
     return endFromTime === "Invalid date" ? "error" : endFromTime;
   }
 
@@ -1318,6 +1322,18 @@ const App = () => {
                 <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
                   <View style={{ flexDirection: 'row' }}>
                     <Text style={{ fontSize: windowHeight / 25 }}>
+                      旅遊巴:
+                    </Text>
+
+                    <Text style={{ fontSize: windowHeight / 25 }}>
+                      {getTotalTourBus()}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
+                  <View style={{ flexDirection: 'row' }}>
+                    <Text style={{ fontSize: windowHeight / 25 }}>
                       的士:
                     </Text>
 
@@ -1602,6 +1618,21 @@ const App = () => {
                               <TouchableOpacity
                                 style={styles.buttonStylesList3}
                                 onPress={() => {
+                                  setOtherC(otherC + 1);
+                                  CountFunc('other', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                                }}
+                              >
+                                <Text style={styles.listFontStyle}>
+                                  其他
+                                </Text>
+                              </TouchableOpacity>
+
+                            </View>
+
+                            <View style={styles.listStyle}>
+                              <TouchableOpacity
+                                style={styles.buttonStylesList3}
+                                onPress={() => {
                                   setTaxtC(taxtC + 1);
                                   CountFunc('taxt', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
                                 }}
@@ -1613,12 +1644,12 @@ const App = () => {
                               <TouchableOpacity
                                 style={styles.buttonStylesList3}
                                 onPress={() => {
-                                  setOtherC(otherC + 1);
-                                  CountFunc('other', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                                  setTourBusC(tourBusC + 1);
+                                  CountFunc('tourBus', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
                                 }}
                               >
                                 <Text style={styles.listFontStyle}>
-                                  其他
+                                  旅遊巴
                                 </Text>
                               </TouchableOpacity>
                             </View>
@@ -1769,6 +1800,21 @@ const App = () => {
                               <TouchableOpacity
                                 style={styles.buttonStylesList4}
                                 onPress={() => {
+                                  setOtherD(otherD + 1);
+                                  CountFunc('other', typeD, positionD, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                                }}
+                              >
+                                <Text style={styles.listFontStyle}>
+                                  其他
+                                </Text>
+                              </TouchableOpacity>
+
+                            </View>
+
+                            <View style={styles.listStyle}>
+                              <TouchableOpacity
+                                style={styles.buttonStylesList4}
+                                onPress={() => {
                                   setTaxtD(taxtD + 1);
                                   CountFunc('taxt', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
                                 }}
@@ -1780,12 +1826,12 @@ const App = () => {
                               <TouchableOpacity
                                 style={styles.buttonStylesList4}
                                 onPress={() => {
-                                  setOtherD(otherD + 1);
-                                  CountFunc('other', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                                  setTourBusD(tourBusD + 1);
+                                  CountFunc('tourBus', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
                                 }}
                               >
                                 <Text style={styles.listFontStyle}>
-                                  其他
+                                  旅遊巴
                                 </Text>
                               </TouchableOpacity>
                             </View>
@@ -1990,7 +2036,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     width: windowWidth / 5,
-    height: windowHeight / 20,
+    height: windowHeight / 17,
     alignItems: 'center',
     backgroundColor: '#1d8eb6',
     shadowColor: "#000",
@@ -2006,7 +2052,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     width: windowWidth / 5,
-    height: windowHeight / 15,
+    height: windowHeight / 17,
     alignItems: 'center',
     backgroundColor: '#18dca2',
     shadowColor: "#000",
@@ -2137,7 +2183,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     width: windowWidth / 5,
-    height: windowHeight / 15,
+    height: windowHeight / 17,
     alignItems: 'center',
     backgroundColor: '#1d8eb6',
     shadowColor: "#000",
