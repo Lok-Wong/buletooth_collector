@@ -352,7 +352,6 @@ const App = () => {
         }
       )
       // const permission = PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE)
-      console.log(permissions)
       if (permissions != "granted") {
         setHumanA(1)
         setCompactCarA(1)
@@ -417,7 +416,13 @@ const App = () => {
           RNFS.mkdir(folderPath)
           RNFS.writeFile(path, rowString, 'utf8')
             .catch((err) => {
-              console.warn('error: ' + err + '' + 'please restart tha app')
+              Alert.alert('發生錯誤', err.toString(), [
+                {
+                  text: '知道',
+                  onPress: () => console.log('Cancel Pressed'),
+                  style: 'cancel',
+                },
+              ]);
               setHumanA(1)
               setCompactCarA(1)
               setMotoCycleA(1)
@@ -706,6 +711,7 @@ const App = () => {
     const endFromTime = moment(startFromTimes, "HHmmss").utcOffset("+0800").add(4, 'minutes').add(59, "seconds").format("HHmmss")
     return endFromTime === "Invalid date" ? "error" : endFromTime;
   }
+
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -1612,7 +1618,7 @@ const App = () => {
 
 
                       {
-                        yearD && monthD && dayD && startTimeD && endTimeD && endTimeD != "error" ?
+                        yearD && monthD && dayD && startTimeD.length === 6 && endTimeD && endTimeD != "error" ?
                           <View>
                             <View style={styles.listStyle}>
                               <TouchableOpacity
@@ -1732,7 +1738,12 @@ const App = () => {
                             </View>
                           </View>
                           :
-                          null
+                          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: windowWidth / 23 }}>
+                              請於上方輸影片日期及時段，時間請輸入hhmmss格式
+                            </Text>
+                          </View>
+
                       }
 
                     </View>
@@ -1916,7 +1927,11 @@ const App = () => {
                           </View>
 
                           :
-                          null
+                          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: windowWidth / 23 }}>
+                              請於上方輸影片日期及時段，時間請輸入hhmmss格式
+                            </Text>
+                          </View>
                       }
 
                     </View>
@@ -1972,7 +1987,7 @@ const App = () => {
             }}>
               <View style={{ marginTop: windowHeight / 3 }}>
                 <Text>
-                  Version : 1.5(videoCount) (2024/10/31)
+                  Version : 1.6(videoCount) (2024/11/07)
                 </Text>
               </View>
             </TouchableOpacity>
