@@ -116,6 +116,15 @@ const App = () => {
   const appState = useRef(AppState.currentState);
   const [appStateVisible, setAppStateVisible] = useState(appState.current);
 
+  checkStartTimeLength = () => {
+    if (typeof startTimeD == 'undefined') {
+      return false
+    }
+    if (startTimeD.length === 6) {
+      return true
+    }
+    return false
+  }
 
   creatFolder = async () => {
     try {
@@ -712,6 +721,9 @@ const App = () => {
     return endFromTime === "Invalid date" ? "error" : endFromTime;
   }
 
+  useEffect(() => {
+    console.log(checkStartTimeLength())
+  },[startTimeD])
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -1618,7 +1630,7 @@ const App = () => {
 
 
                       {
-                        yearD && monthD && dayD && startTimeD.length === 6 && endTimeD && endTimeD != "error" ?
+                        yearD && monthD && dayD && checkStartTimeLength() && endTimeD && endTimeD != "error" ?
                           <View>
                             <View style={styles.listStyle}>
                               <TouchableOpacity
@@ -1804,7 +1816,7 @@ const App = () => {
                         </View>
                       </View> */}
                       {
-                        yearD && monthD && dayD && startTimeD && endTimeD ?
+                        yearD && monthD && dayD && checkStartTimeLength() && startTimeD && endTimeD ?
 
                           <View>
                             <View style={styles.listStyle}>
