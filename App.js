@@ -721,10 +721,6 @@ const App = () => {
     return endFromTime === "Invalid date" ? "error" : endFromTime;
   }
 
-  useEffect(() => {
-    console.log(checkStartTimeLength())
-  },[startTimeD])
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       {isLogged ?
