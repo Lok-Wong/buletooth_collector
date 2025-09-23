@@ -865,12 +865,12 @@ const App = () => {
                         方向:
                       </Text>
                       <View style={{ flex: 1 }}>
-                        <Picker selectedValue={"全部"} onValueChange={(value, i) => setTypeC(value)}>
-                          <Picker.Item label="全部" value="left" />
-                          <Picker.Item label="左" value="left" />
-                          <Picker.Item label="右" value="right" />
-                          <Picker.Item label="出" value="left" />
-                          <Picker.Item label="入" value="right" />
+                        <Picker selectedValue={typeC} onValueChange={(value, i) => setTypeC(value)}>
+                          <Picker.Item label="全部" value="全部" />
+                          <Picker.Item label="左" value="左" />
+                          <Picker.Item label="右" value="右" />
+                          <Picker.Item label="出" value="出" />
+                          <Picker.Item label="入" value="入" />
                         </Picker>
                       </View>
                       <Text>
@@ -892,12 +892,12 @@ const App = () => {
                         方向:
                       </Text>
                       <View style={{ flex: 1 }}>
-                        <Picker selectedValue={"全部"} onValueChange={(value, i) => setTypeD(value)}>
-                          <Picker.Item label="全部" value="left" />
-                          <Picker.Item label="左" value="left" />
-                          <Picker.Item label="右" value="right" />
-                          <Picker.Item label="出" value="left" />
-                          <Picker.Item label="入" value="right" />
+                        <Picker selectedValue={typeD} onValueChange={(value, i) => setTypeD(value)}>
+                          <Picker.Item label="全部" value="全部" />
+                          <Picker.Item label="左" value="左" />
+                          <Picker.Item label="右" value="右" />
+                          <Picker.Item label="出" value="出" />
+                          <Picker.Item label="入" value="入" />
                         </Picker>
                       </View>
                       <Text>
