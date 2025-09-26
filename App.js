@@ -31,6 +31,7 @@ import RNBluetoothClassic, {
 import { t } from 'i18next';
 import { Picker } from '@react-native-picker/picker';
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import Pressable from 'react-native/Libraries/Components/Pressable/Pressable';
 
 
 const windowWidth = Dimensions.get('window').width;
@@ -106,12 +107,12 @@ const App = () => {
   const [isLogged, setIsLogged] = useState(false)
   const [typeA, setTypeA] = useState("")
   const [typeB, setTypeB] = useState("")
-  const [typeC, setTypeC] = useState("")
+  const [typeC, setTypeC] = useState("出")
   const [typeD, setTypeD] = useState("")
 
   const [positionA, setPositionA] = useState()
   const [positionB, setPositionB] = useState()
-  const [positionC, setPositionC] = useState()
+  const [positionC, setPositionC] = useState('關閘')
   const [positionD, setPositionD] = useState()
 
   const [yearD, setYearD] = useState(new Date().getFullYear().toString())
@@ -124,6 +125,19 @@ const App = () => {
 
   const appState = useRef(AppState.currentState);
   const [appStateVisible, setAppStateVisible] = useState(appState.current);
+
+  const [textinput1, setTextinput1] = useState('')
+  const [textinput2, setTextinput2] = useState('')
+  const [textinput3, setTextinput3] = useState('')
+  const [textinput4, setTextinput4] = useState('')
+  const [textinput5, setTextinput5] = useState('')
+  const [textinput6, setTextinput6] = useState('')
+  const [textinput7, setTextinput7] = useState('')
+  const [textinput8, setTextinput8] = useState('')
+  const [textinput9, setTextinput9] = useState('')
+  const [textinput10, setTextinput10] = useState('')
+  const [textinput11, setTextinput11] = useState('')
+  const [textinput12, setTextinput12] = useState('')
 
 
   creatFolder = async () => {
@@ -170,32 +184,6 @@ const App = () => {
     );
     console.log(abc)
   }
-
-  // useEffect(() => {
-  //   const subscription = AppState.addEventListener("change", nextAppState => {
-  //     if (
-  //       appState.current.match(/inactive|background/) &&
-  //       nextAppState === "active"
-  //     ) {
-  //       startDiscovery()
-  //     }
-
-  //     if (
-  //       appState.current.match(/inactive|active/) &&
-  //       nextAppState === "background"
-  //     ) {
-  //       cancelDiscoverys()
-
-  //     }
-
-  //     appState.current = nextAppState;
-  //     setAppStateVisible(appState.current);
-  //   });
-
-  //   return () => {
-  //     subscription.remove();
-  //   };
-  // }, []);
 
   useEffect(() => {
     const backAction = () => {
@@ -347,7 +335,7 @@ const App = () => {
   }
 
 
-  CountFunc = async (type, way, position, col, date, startTimes, endTimes) => {
+  CountFunc = async (type, way, position, col, date, startTimes, endTimes, carplate) => {
     {
       permissions = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
@@ -425,9 +413,9 @@ const App = () => {
       const month = ((new Date().getMonth() + 1).toString().length === 1 ? `0${new Date().getMonth() + 1}` : new Date().getMonth() + 1)
       const day = ((new Date().getDate()).toString().length === 1 ? `0${new Date().getDate()}` : new Date().getDate())
       const year = (new Date().getFullYear()).toString()
-      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/UmCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}`
-      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/UmCounting${year}/${year}/${month}/${year}-${parseInt(month).toString()}-${parseInt(day).toString()}/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}.csv`
-      const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position},${col}\n`
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/casino${year}/${year}/${month}/=${parseInt(day).toString()}/${userNum}`
+      const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/casino${year}/${year}/${month}/${parseInt(day).toString()}/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}.csv`
+      const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position},${col},${carplate}\n`
       RNFS.appendFile(path, rowString, 'utf8')
         .catch((err) => {
           RNFS.mkdir(folderPath)
@@ -758,7 +746,7 @@ const App = () => {
     <GestureHandlerRootView style={{ flex: 1 }}>
       {isLogged ?
         <View style={{ flex: 1 }}>
-          <View style={styles.buttonContiner}>
+          <View onPress={Keyboard.dismiss} style={styles.buttonContiner}>
             <TouchableOpacity
               style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: windowWidth / 40 }}
               onPress={() => { ToastAndroid.show('如發現錯誤，請通知督導員以作記錄。', ToastAndroid.LONG) }}
@@ -808,8 +796,8 @@ const App = () => {
               <View style={{ flexDirection: 'row', width: windowWidth / 7, justifyContent: 'space-between' }}>
                 <TouchableOpacity
                   style={[styles.buttonStyles]}
-                  onPress={() => { 
-                    setPageType("車") 
+                  onPress={() => {
+                    setPageType("車")
                     setTypeC("")
                     setTypeD("")
                     setPositionC("")
@@ -823,8 +811,8 @@ const App = () => {
 
                 <TouchableOpacity
                   style={[styles.buttonStyles]}
-                  onPress={() => { 
-                    setPageType("人") 
+                  onPress={() => {
+                    setPageType("人")
                     setTypeC("")
                     setTypeD("")
                     setPositionC("")
@@ -866,9 +854,6 @@ const App = () => {
                       </Text>
                       <View style={{ flex: 1 }}>
                         <Picker selectedValue={typeC} onValueChange={(value, i) => setTypeC(value)}>
-                          <Picker.Item label="全部" value="全部" />
-                          <Picker.Item label="左" value="左" />
-                          <Picker.Item label="右" value="右" />
                           <Picker.Item label="出" value="出" />
                           <Picker.Item label="入" value="入" />
                         </Picker>
@@ -893,9 +878,6 @@ const App = () => {
                       </Text>
                       <View style={{ flex: 1 }}>
                         <Picker selectedValue={typeD} onValueChange={(value, i) => setTypeD(value)}>
-                          <Picker.Item label="全部" value="全部" />
-                          <Picker.Item label="左" value="左" />
-                          <Picker.Item label="右" value="右" />
                           <Picker.Item label="出" value="出" />
                           <Picker.Item label="入" value="入" />
                         </Picker>
@@ -948,10 +930,10 @@ const App = () => {
 
                   {typeD && positionD ?
                     <View style={{ flex: 1, borderRightWidth: 1, justifyContent: 'flex-end', paddingVertical: windowHeight / 200 }}>
-                    
 
 
-                      <View>                  
+
+                      <View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: windowHeight / 100 }}>
                           <View style={{ alignItems: 'center' }}>
                             <TouchableOpacity
@@ -984,202 +966,34 @@ const App = () => {
 
             :
             //車格樣式
-            <View style={{ flex: 1 }}>
+            <Pressable onPress={Keyboard.dismiss} style={{ flex: 1 }}>
               <View style={{ flex: 1, borderBottomWidth: 1 }}>
-
-                <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-around', flex: 1, alignItems: 'center', }}>
                   <View style={{ flexDirection: 'row' }}>
                     <Text style={{ fontSize: windowHeight / 32 }}>
-                      旅遊巴:
+                      左總車輛:
                     </Text>
 
                     <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalTourBus()}
+                      {getTotalCountC()}
                     </Text>
                   </View>
+            
                 </View>
 
-                <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      的士:
-                    </Text>
-
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalTaxi()}
-                    </Text>
-                  </View>
-
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      其他:
-                    </Text>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalOther()}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      小型貨車
-                    </Text>
-
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotaltruck()}
-                    </Text>
-                  </View>
-
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      大型貨車:
-                    </Text>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalhugeTruck()}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      中型巴士:
-                    </Text>
-
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalMiddleBus()}
-                    </Text>
-                  </View>
-
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      大型巴士:
-                    </Text>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalHugeBus()}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      私家車:
-                    </Text>
-
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalvehicle()}
-                    </Text>
-                  </View>
-
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      電單車:
-                    </Text>
-                    <Text style={{ fontSize: windowHeight / 32 }}>
-                      {getTotalMotoCycle()}
-                    </Text>
-                  </View>
-
-                </View>
-                {/* <View style={{ flex: 1, justifyContent: 'center' }}>
-                  <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
-                    <View style={{ width: windowWidth / 7 }}>
-                      <TextInput
-                        style={{ fontSize: windowHeight / 50, height: windowHeight / 30 }}
-                        onChangeText={prop => { setYearD(prop) }}
-                        keyboardType='numeric'
-                        value={yearD}
-                        maxLength={4}
-                      >
-                      </TextInput>
-                    </View>
-                    <Text>年</Text>
-                    <View style={{ width: windowWidth / 7 }}>
-                      <TextInput
-                        style={{ fontSize: windowHeight / 50, height: windowHeight / 30 }}
-                        onChangeText={prop => { setMonthD(prop) }}
-                        keyboardType='numeric'
-                        value={monthD}
-                        maxLength={2}
-                      >
-                      </TextInput>
-                    </View>
-                    <Text>月</Text>
-                    <View style={{ width: windowWidth / 7 }}>
-                      <TextInput
-                        style={{ fontSize: windowHeight / 50, height: windowHeight / 30 }}
-                        onChangeText={prop => { setDayD(prop) }}
-                        keyboardType='numeric'
-                        value={dayD}
-                        maxLength={2}
-                      >
-                      </TextInput>
-                    </View>
-                    <Text>日</Text>
-                  </View>
-                  <View style={{ flex: 1, flexDirection: 'row', justifyContent: "center", alignItems: 'center' }}>
-                    <Text>
-                      時段：
-                    </Text>
-                    <View style={{ width: windowWidth / 7 }}>
-                      <TextInput
-                        value={startTimeD}
-                        maxLength={6}
-                        keyboardType='numeric'
-                        style={{ fontSize: windowHeight / 50, height: windowHeight / 30 }}
-                        onChangeText={prop => { setStartTimeD(prop), setEndTimeD(getEndTime(prop)) }}
-                      >
-                      </TextInput>
-                    </View>
-                    <Text>至</Text>
-                    <View style={{ width: windowWidth / 7 }}>
-                      <TextInput
-                        keyboardType='numeric'
-                        maxLength={6}
-                        value={endTimeD}
-                        style={{ fontSize: windowHeight / 50, height: windowHeight / 30 }}
-                        onChangeText={prop => { setEndTimeD(prop) }}
-                      >
-                      </TextInput>
-                    </View>
-                    <View>
-                      {
-                        endTimeD && startTimeD && startTimeD.length === 6 ?
-                          <Button onPress={() => (
-                            resetNextCount()
-                          )}>
-                            <Text>下一時段(+5分鐘)</Text>
-                          </Button>
-                          :
-                          null
-                      }
-
-                    </View>
-                  </View>
-                </View> */}
               </View>
 
               <View style={{ flex: 2.9 }}>
                 <View style={{ flexDirection: 'row' }}>
                   {userNum && locations ?
-                    <View style={{ flex: 1, borderRightWidth: 1, alignItems: 'center', padding: windowHeight / 100, flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <View style={{ flex: 1, borderRightWidth: 1, alignItems: 'center', padding: windowHeight / 100, flexDirection: 'row', justifyContent: 'space-around' }}>
                       <Text>
                         方向:
                       </Text>
-                      <View style={{ flex: 1 }}>
+                      <View style={{ flex: 0.2 }}>
                         <Picker selectedValue={typeC} onValueChange={(value, i) => setTypeC(value)}>
-                          <Picker.Item label="全部" value="all" />
-                          <Picker.Item label="前" value="front" />
-                          <Picker.Item label="左" value="left" />
-                          <Picker.Item label="右" value="right" />
-                          <Picker.Item label="迴轉" value="uturn" />
-                          <Picker.Item label="其他" value="other" />
-                          <Picker.Item label="修正1" value="revise1" />
-                          <Picker.Item label="修正2" value="revise2" />
-                          <Picker.Item label="修正3" value="revise3" />
-                          <Picker.Item label="修正4" value="revise4" />
+                          <Picker.Item label="出" value="out" />
+                          <Picker.Item label="入" value="in" />
                         </Picker>
                       </View>
                       <Text>
@@ -1195,119 +1009,64 @@ const App = () => {
                     :
                     null
                   }
-                  {userNum && locations ?
-                    <View style={{ flex: 1, borderRightWidth: 1, alignItems: 'center', padding: windowHeight / 100, flexDirection: 'row', justifyContent: 'space-around' }}>
-                      <Text>
-                        方向:
-                      </Text>
-                      <View style={{ flex: 1 }}>
-                        <Picker selectedValue={typeD} onValueChange={(value, i) => setTypeD(value)}>
-                          <Picker.Item label="全部" value="all" />
-                          <Picker.Item label="前" value="front" />
-                          <Picker.Item label="左" value="left" />
-                          <Picker.Item label="右" value="right" />
-                          <Picker.Item label="迴轉" value="uturn" />
-                          <Picker.Item label="其他" value="other" />
-                          <Picker.Item label="修正1" value="revise1" />
-                          <Picker.Item label="修正2" value="revise2" />
-                          <Picker.Item label="修正3" value="revise3" />
-                          <Picker.Item label="修正4" value="revise4" />
-                        </Picker>
-                      </View>
-                      <Text>
-                        地點:
-                      </Text>
-                      <TextInput
-                        style={{ fontWeight: 'bold', fontSize: windowHeight / 70, width: windowWidth / 6.5, height: windowHeight / 24 }}
-                        placeholder="請輸入地點"
-                        onChangeText={prop => setPositionD(prop)}
-                        value={positionD}
-                      />
-                    </View>
-                    :
-                    null
-                  }
+
                 </View>
 
                 <View style={{ flexDirection: 'row', flex: 0.9 }}>
 
                   {typeC && positionC ?
                     <View style={{ flex: 1, borderRightWidth: 1, justifyContent: 'flex-end', paddingVertical: windowHeight / 200 }}>
-                      {/* <View style={{ flex: 1, flexDirection: 'row', justifyContent: "space-around" }}>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setYearC(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>年</Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setMonthC(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>月</Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setDayC(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>日</Text>
-                      </View>
-                      <View style={{ flex: 3, flexDirection: 'row', justifyContent: "space-around" }}>
-                        <Text>
-                          時段：
-                        </Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setStartTimeC(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>-</Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setEndTimeC(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                      </View> */}
 
 
-                      <View>
-                        <View style={styles.listStyle}>
-
-
-                        </View>
+                      <Pressable onPress={Keyboard.dismiss} style={{ flex: 1 }}>
 
                         <View style={styles.listStyle}>
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                              if (textinput1.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setTourBusC(tourBusC + 1);
-                              CountFunc('tourBus', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('永利皇宮', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput1)
+                              setTextinput1("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              旅遊巴
+                              永利皇宮
                             </Text>
                           </TouchableOpacity>
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput1(text)} value={textinput1} maxLength={4} keyboardType="numeric" />
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput2(text)} value={textinput2} maxLength={4} keyboardType="numeric" />
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                              if (textinput2.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setOtherC(otherC + 1);
-                              CountFunc('other', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('新濠天地', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput2)
+                              setTextinput2("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              其他
+                              新濠天地
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1316,23 +1075,49 @@ const App = () => {
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                               if (textinput3.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setTruckC(truckC + 1);
-                              CountFunc('truck', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('星際酒店', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput3)
+                              setTextinput3("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              小型貨車
+                              星際酒店
                             </Text>
                           </TouchableOpacity>
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput3(text)} value={textinput3} maxLength={4} keyboardType="numeric"  />
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput4(text)} value={textinput4} maxLength={4} keyboardType="numeric"  />
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                               if (textinput4.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setHugeTruckC(hugeTruckC + 1);
-                              CountFunc('hugeTruck', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('澳門銀河', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput4)
+                              setTextinput4("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              大型貨車
+                              澳門銀河
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1341,24 +1126,49 @@ const App = () => {
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                               if (textinput5.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setMiddleBusC(middleBusC + 1);
-                              CountFunc('middleBus', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('威尼斯人', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput5)
+                              setTextinput5("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              中型巴士
+                              威尼斯人
                             </Text>
                           </TouchableOpacity>
-
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput5(text)} value={textinput5} maxLength={4} keyboardType="numeric" />
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput6(text)} value={textinput6} maxLength={4} keyboardType="numeric" />
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                               if (textinput6.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setHugeBusC(hugeBusC + 1);
-                              CountFunc('hugeBus', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('巴黎人', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput6)
+                              setTextinput6("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              大型巴士
+                              巴黎人
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1367,24 +1177,50 @@ const App = () => {
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                               if (textinput7.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setTaxtC(taxtC + 1);
-                              CountFunc('taxt', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('倫敦人', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput7)
+                              setTextinput7("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              的士
+                              倫敦人
                             </Text>
                           </TouchableOpacity>
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput7(text)} value={textinput7} maxLength={4} keyboardType="numeric" />
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput8(text)} value={textinput8} maxLength={4} keyboardType="numeric" />
                           <TouchableOpacity
                             style={styles.buttonStylesList3}
                             onPress={() => {
+                               if (textinput8.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                               setTaxtPessangerC(taxtPessangerC + 1);
                               setTaxtC(taxtC + 1);
-                              CountFunc('taxt_havePessanger', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
+                              CountFunc('金沙', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput8)
+                              setTextinput8("")
                             }}
                           >
                             <Text style={styles.listFontStyle}>
-                              的士(有乘客)
+                              金沙
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1394,24 +1230,50 @@ const App = () => {
                             <TouchableOpacity
                               style={styles.buttonStylesList3}
                               onPress={() => {
+                                 if (textinput9.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                                 setMotoCycleC(motorCycleC + 1);
-                                CountFunc('MotorCycle', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
+                                CountFunc('葡京', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput9);
+                                setTextinput9("")
                               }}>
                               <Text style={styles.listFontStyle}>
-                                電單車
+                                葡京
                               </Text>
                             </TouchableOpacity>
                           </View>
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput9(text)} value={textinput9} maxLength={4} keyboardType="numeric" />
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput10(text)} value={textinput10} maxLength={4} keyboardType="numeric" />
                           <View style={{ alignItems: 'center' }}>
                             <TouchableOpacity
                               style={styles.buttonStylesList3}
                               onPress={() => {
+                                 if (textinput10.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                                 setMotoCyclePessangerC(motorCyclePessangerC + 1);
                                 setMotoCycleC(motorCycleC + 1);
-                                CountFunc('MotorCycle_havePessanger', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
+                                CountFunc('上葡京', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput10);
+                                setTextinput10("")
                               }}>
                               <Text style={styles.listFontStyle}>
-                                電單車(有乘客)
+                                上葡京
                               </Text>
                             </TouchableOpacity>
                           </View>
@@ -1422,30 +1284,56 @@ const App = () => {
                             <TouchableOpacity
                               style={styles.buttonStylesListUnder3}
                               onPress={() => {
+                                 if (textinput11.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                                 setCompactCarC(compactCarC + 1);
-                                CountFunc('CompactCar', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
+                                CountFunc('回力海立方', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput11);
+                                setTextinput11("")
                               }}>
                               <Text style={styles.listFontStyle}>
-                                私家車
+                                回力海立方
                               </Text>
                             </TouchableOpacity>
                           </View>
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput11(text)} value={textinput11} maxLength={4} keyboardType="numeric" />
+                          <TextInput style={styles.textinputStyle} onChangeText={text => setTextinput12(text)} value={textinput12} maxLength={4} keyboardType="numeric" />
                           <View style={{ alignItems: 'center' }}>
                             <TouchableOpacity
                               style={styles.buttonStylesListUnder3}
                               onPress={() => {
+                                 if (textinput12.length === 0) {
+                                Alert.alert('錯誤', '請輸入車牌號碼後四位數', [
+                                  {
+                                    text: '知道',
+                                    onPress: () => console.log('Cancel Pressed'),
+                                    style: 'cancel',
+                                  },
+                                ],
+                                  { cancelable: true });
+                                return;
+                              }
                                 setCompactCarC(compactCarC + 1);
                                 setcompactCarPessangerC(compactCarPessangerC + 1);
-                                CountFunc('CompactCar_havePessanger', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
+                                CountFunc('十六浦', typeC, positionC, "CCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD, textinput12);
+                                setTextinput12("")
                               }}>
                               <Text style={styles.listFontStyle}>
-                                私家車(有乘客)
+                                十六浦
                               </Text>
                             </TouchableOpacity>
                           </View>
                         </View>
 
-                      </View>
+                      </Pressable>
                     </View>
                     :
                     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -1455,235 +1343,12 @@ const App = () => {
                     </View>
                   }
 
-                  {typeD && positionD ?
-                    <View style={{ flex: 1, borderRightWidth: 1, justifyContent: 'flex-end', paddingVertical: windowHeight / 200 }}>
-                      {/* <View style={{ flex: 1, flexDirection: 'row', justifyContent: "space-around" }}>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setYearD(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>年</Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setMonthD(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>月</Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setDayD(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>日</Text>
-                      </View> */}
-                      {/* <View style={{ flex: 3, flexDirection: 'row', justifyContent: "space-around" }}>
-                        <Text>
-                          時段：
-                        </Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setStartTimeD(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                        <Text>-</Text>
-                        <View style={{ width: windowWidth / 10 }}>
-                          <TextInput
-                            style={{ fontSize: windowHeight / 70, height: windowHeight / 40 }}
-                            onChangeText={prop => { setEndTimeD(prop) }}
-                          >
-                          </TextInput>
-                        </View>
-                      </View> */}
 
-
-                      <View>
-                        <View style={styles.listStyle}>
-
-
-                        </View>
-
-                        <View style={styles.listStyle}>
-
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setTourBusD(tourBusD + 1);
-                              CountFunc('tourBus', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              旅遊巴
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setOtherD(otherD + 1);
-                              CountFunc('other', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              其他
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-
-                        <View style={styles.listStyle}>
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setTruckD(truckD + 1);
-                              CountFunc('truck', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              小型貨車
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setHugeTruckD(hugeTruckD + 1);
-                              CountFunc('hugeTruck', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              大型貨車
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-
-                        <View style={styles.listStyle}>
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setMiddleBusD(middleBusD + 1);
-                              CountFunc('middleBus', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              中型巴士
-                            </Text>
-                          </TouchableOpacity>
-
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setHugeBusD(hugeBusD + 1);
-                              CountFunc('hugeBus', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              大型巴士
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-
-                        <View style={styles.listStyle}>
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setTaxtD(taxtD + 1);
-                              CountFunc('taxt', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              的士
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.buttonStylesList4}
-                            onPress={() => {
-                              setTaxtPessangerD(taxtPessangerD + 1);
-                              setTaxtD(taxtD + 1);
-                              CountFunc('taxt_havePessanger', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD)
-                            }}
-                          >
-                            <Text style={styles.listFontStyle}>
-                              的士(有乘客)
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: windowHeight / 100 }}>
-                          <View style={{ alignItems: 'center' }}>
-                            <TouchableOpacity
-                              style={styles.buttonStylesList4}
-                              onPress={() => {
-                                setMotoCycleD(motorCycleD + 1);
-                                CountFunc('MotorCycle', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
-                              }}>
-                              <Text style={styles.listFontStyle}>
-                                電單車
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                          <View style={{ alignItems: 'center' }}>
-                            <TouchableOpacity
-                              style={styles.buttonStylesList4}
-                              onPress={() => {
-                                setMotoCyclePessangerD(motorCyclePessangerD + 1);
-                                setMotoCycleD(motorCycleD + 1);
-                                CountFunc('MotorCycle_havePessanger', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
-                              }}>
-                              <Text style={styles.listFontStyle}>
-                                電單車(有乘客)
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginTop: windowHeight / 100 }}>
-                          <View style={{ alignItems: 'center' }}>
-                            <TouchableOpacity
-                              style={styles.buttonStylesListUnder4}
-                              onPress={() => {
-                                setCompactCarD(compactCarD + 1);
-                                CountFunc('CompactCar', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
-                              }}>
-                              <Text style={styles.listFontStyle}>
-                                私家車
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                          <View style={{ alignItems: 'center' }}>
-                            <TouchableOpacity
-                              style={styles.buttonStylesListUnder4}
-                              onPress={() => {
-                                setCompactCarD(compactCarD + 1);
-                                setcompactCarPessangerC(compactCarPessangerD + 1);
-                                CountFunc('CompactCar_havePessanger', typeD, positionD, "DCol", (yearD + "-" + monthD + "-" + dayD), startTimeD, endTimeD);
-                              }}>
-                              <Text style={styles.listFontStyle}>
-                                私家車(有乘客)
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      </View>
-
-                    </View>
-                    :
-                    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ fontSize: windowWidth / 23 }}>
-                        請於上方輸入方向及地點
-                      </Text>
-                    </View>
-                  }
                 </View>
                 <View style={{ borderBottomWidth: 1 }}></View>
               </View>
 
-            </View>
+            </Pressable>
           }
         </View>
         :
@@ -1724,7 +1389,7 @@ const App = () => {
             }}>
               <View style={{ marginTop: windowHeight / 3 }}>
                 <Text>
-                  Version : 1.7(umCounting) (2025/03/04)
+                  Version : 1.8(casino2025) (2025/09/23)
                 </Text>
               </View>
             </TouchableOpacity>
@@ -2009,6 +1674,10 @@ const styles = StyleSheet.create({
   },
   directionNoticed: {
     marginTop: windowHeight / 100
+  },
+  textinputStyle: {
+    fontWeight: 'bold',
+    width: windowWidth / 5
   }
 })
 
