@@ -413,7 +413,7 @@ const App = () => {
       const month = ((new Date().getMonth() + 1).toString().length === 1 ? `0${new Date().getMonth() + 1}` : new Date().getMonth() + 1)
       const day = ((new Date().getDate()).toString().length === 1 ? `0${new Date().getDate()}` : new Date().getDate())
       const year = (new Date().getFullYear()).toString()
-      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/casino${year}/${year}/${month}/=${parseInt(day).toString()}/${userNum}`
+      const folderPath = RNFS.ExternalStorageDirectoryPath + `/UMTEC/casino${year}/${year}/${month}/${parseInt(day).toString()}/${userNum}`
       const path = RNFS.ExternalStorageDirectoryPath + `/UMTEC/casino${year}/${year}/${month}/${parseInt(day).toString()}/${userNum}/${userNum}-${locations.toLowerCase()}-${startTime}.csv`
       const rowString = `${type},${way},${Date().toLocaleString()},${userNum},${locations},${position},${col},${carplate}\n`
       RNFS.appendFile(path, rowString, 'utf8')
